@@ -1,0 +1,53 @@
+@model StorefrontPageViewModel
+@{
+    var s = Model.Store;
+    var p = (StoreProduct)ViewBag.Product;
+    var related = (List<StoreProduct>)ViewBag.Related;
+    ViewData["Title"] = p.Name;
+}
+<div class="container store-page">
+    <nav class="store-crumbs" aria-label="Breadcrumb">
+        <a href="/shop/@s.Slug">@s.Name</a>
+        @if (p.SectionId is not null && p.SectionName is not null) { <span aria-hidden="true"> / </span><a href="/shop/@s.Slug?section=@p.SectionId">@p.SectionName</a> }
+        <span aria-hidden="true"> / </span><span aria-current="page">@p.Name</span>
+    </nav>
+    <div class="pdp">
+        <div class="pdp-media product-media"><partial name="~/Views/Storefront/_ProductImage.cshtml" model="p" /></div>
+        <div>
+            @if (p.SectionName is not null) { <span class="eyebrow" style="color:var(--s-accent)">@p.SectionName</span> }
+            <h1 class="mt-2">@p.Name</h1>
+            <div class="price my-3">Rs. @p.Price.ToString("N0")</div>
+            @if (!string.IsNullOrWhiteSpace(p.Description)) { <p class="text-muted" style="white-space:pre-line">@p.Description</p> }
+            <form asp-controller="Cart" asp-action="Add" asp-route-slug="@s.Slug" method="post" class="d-flex flex-wrap gap-3 align-items-center mt-4">
+                <input type="hidden" name="productId" value="@p.Id" />
+                <input type="hidden" name="returnTo" value="product" />
+                <div class="qty">
+                    <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="50" aria-label="Quantity" />
+                    <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="submit" class="btn btn-store btn-lg" data-loading-text="Adding…">Add to cart</button>
+            </form>
+            <div class="d-flex gap-3 mt-4 small">
+                <a href="/shop/@s.Slug/cart">View cart</a>
+                <a href="/shop/@s.Slug">Continue shopping</a>
+            </div>
+        </div>
+    </div>
+    @if (related.Count > 0)
+    {
+        <h2 class="h3 mt-5 mb-3">You may also like</h2>
+        <div class="row g-3">
+            @foreach (var r in related)
+            {
+                <div class="col-6 col-md-3">
+                    <a class="d-block text-decoration-none product-tile" href="/shop/@s.Slug/product/@r.Id" style="color:var(--s-ink)">
+                        <div class="product-media" style="aspect-ratio:1/1;border-radius:var(--s-radius)"><partial name="~/Views/Storefront/_ProductImage.cshtml" model="r" /></div>
+                        <div class="mt-2 fw-semibold">@r.Name</div>
+                        <div class="small text-muted">Rs. @r.Price.ToString("N0")</div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

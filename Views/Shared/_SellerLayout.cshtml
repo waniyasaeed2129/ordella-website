@@ -1,0 +1,106 @@
+@* Seller management layout (Identity-protected area). No customer cart or storefront shopping links. *@
+@using System.Security.Claims
+@inject Ordella_deliverable2.Repositories.Interfaces.IRepository<Shop> Shops
+@inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> Users
+@{
+    var ownerId = Users.GetUserId(User);
+    var shop = await Shops.FirstOrDefaultAsync(s => s.OwnerId == ownerId);
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var fullName = User.FindFirst("full_name")?.Value ?? User.Identity?.Name;
+    string Active(params string[] actions) => actions.Contains(action, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+    string? Aria(params string[] actions) => actions.Contains(action, StringComparer.OrdinalIgnoreCase) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] · Ordella Seller</title>
+    <partial name="_Fonts" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/seller.css" asp-append-version="true" />
+</head>
+<body class="seller">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="seller-shell">
+        <aside class="seller-sidebar" aria-label="Seller navigation">
+            <a class="brand" asp-controller="Dashboard" asp-action="Index">ordella<span>.</span></a>
+            @if (shop is not null)
+            {
+                <a class="seller-shop-chip" asp-controller="Dashboard" asp-action="MyShop">
+                    <span class="logo" style="@(shop.LogoUrl is null ? "" : $"background-image:url('{shop.LogoUrl}')")">@(shop.LogoUrl is null ? shop.Name[..1].ToUpperInvariant() : "")</span>
+                    <span class="text-truncate"><strong class="d-block text-truncate">@shop.Name</strong><small>@(shop.IsPublished ? "● Live" : "○ Draft — not published")</small></span>
+                </a>
+            }
+            <nav>
+                <div class="side-label">Manage</div>
+                <ul class="side-nav">
+                    <li><a class="@Active("Index")" aria-current="@Aria("Index")" asp-controller="Dashboard" asp-action="Index"><span class="ico" aria-hidden="true">◧</span>Dashboard</a></li>
+                    <li><a class="@Active("MyShop","Onboarding")" aria-current="@Aria("MyShop","Onboarding")" asp-controller="Dashboard" asp-action="MyShop"><span class="ico" aria-hidden="true">⌂</span>My Shop</a></li>
+                    <li><a class="@Active("Products","AddProduct","EditProduct")" aria-current="@Aria("Products","AddProduct","EditProduct")" asp-controller="Dashboard" asp-action="Products"><span class="ico" aria-hidden="true">▦</span>Products</a></li>
+                    <li><a class="@Active("Sections")" aria-current="@Aria("Sections")" asp-controller="Dashboard" asp-action="Sections"><span class="ico" aria-hidden="true">☰</span>Sections</a></li>
+                </ul>
+                <div class="side-label">Orders</div>
+                <ul class="side-nav">
+                    <li><a class="@Active("Orders","OrderDetails")" aria-current="@Aria("Orders","OrderDetails")" asp-controller="Dashboard" asp-action="Orders"><span class="ico" aria-hidden="true">✉</span>Orders</a></li>
+                    <li><a class="@Active("Calendar")" aria-current="@Aria("Calendar")" asp-controller="Dashboard" asp-action="Calendar"><span class="ico" aria-hidden="true">▤</span>Order Calendar</a></li>
+                    <li><a class="@Active("Notifications")" aria-current="@Aria("Notifications")" asp-controller="Dashboard" asp-action="Notifications"><span class="ico" aria-hidden="true">🔔</span>Notifications</a></li>
+                </ul>
+                <div class="side-label">Account</div>
+                <ul class="side-nav">
+                    <li><a class="@Active("Settings")" aria-current="@Aria("Settings")" asp-controller="Dashboard" asp-action="Settings"><span class="ico" aria-hidden="true">⚙</span>Shop Settings</a></li>
+                    @if (shop is not null)
+                    {
+                        <li><a href="/shop/@shop.Slug" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">↗</span>View storefront</a></li>
+                    }
+                </ul>
+            </nav>
+            <div class="side-foot">
+                <div class="small px-2 mb-2 text-truncate" style="color:#a99f8e">Signed in as <strong style="color:#e6dece">@fullName</strong></div>
+                <form asp-controller="Account" asp-action="Logout" method="post" data-no-loading>
+                    <button class="btn btn-sm w-100" style="background:#2f2c26;color:#f0e9dc;border:0">Log out</button>
+                </form>
+            </div>
+        </aside>
+        <div class="seller-backdrop"></div>
+
+        <div class="seller-main">
+            <header class="seller-topbar">
+                <button class="icon-btn seller-menu-btn" type="button" data-seller-menu aria-label="Open navigation" aria-expanded="false">☰</button>
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    @if (ViewData["Parent"] is string parent && ViewData["ParentAction"] is string parentAction)
+                    {
+                        <span aria-hidden="true"> / </span><a asp-controller="Dashboard" asp-action="@parentAction">@parent</a>
+                    }
+                    @if (action != "Index")
+                    {
+                        <span aria-hidden="true"> / </span><span aria-current="page">@ViewData["Title"]</span>
+                    }
+                </nav>
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    @if (shop is not null)
+                    {
+                        <a class="btn btn-sm btn-ghost d-none d-md-inline-flex" href="/shop/@shop.Slug" target="_blank" rel="noopener">View storefront ↗</a>
+                    }
+                    @await Component.InvokeAsync("NotificationBell")
+                </div>
+            </header>
+            <main id="main" class="seller-content" tabindex="-1">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-area" aria-live="polite"></div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script src="~/js/ordella-notifications.js" asp-append-version="true"></script>
+    <script>ordellaNotifications.startSeller();</script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

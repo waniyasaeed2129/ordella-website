@@ -1,0 +1,6 @@
+@* Storefront-level messages (cart confirmations) shown inside the template, below the hero. *@
+@if (ViewData["Unpublished"] is true)
+{
+    <div class="flash flash-info my-3" role="status"><span class="flash-icon">i</span><div>This shop isn't published yet. Customers can't see it or place orders until you publish it.</div></div>
+}
+<partial name="_Alerts" />

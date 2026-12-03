@@ -1,0 +1,69 @@
+@model Cart
+@{
+    var s = (Storefront)ViewData["Store"]!;
+    ViewData["Title"] = "Your cart";
+}
+<div class="container store-page">
+    <nav class="store-crumbs" aria-label="Breadcrumb"><a href="/shop/@s.Slug">@s.Name</a><span aria-hidden="true"> / </span><span aria-current="page">Cart</span></nav>
+    <h1 class="mb-4">Your cart</h1>
+    @if (Model.IsEmpty)
+    {
+        <div class="store-empty">
+            <h2 class="h4">Your cart is empty</h2>
+            <p class="text-muted">Browse @s.Name and add something you like.</p>
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <a class="btn btn-store" href="/shop/@s.Slug">Start shopping</a>
+                <a class="btn btn-store-ghost" href="/shop/@s.Slug/orders">My orders</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="store-card">
+                    @foreach (var item in Model.Items)
+                    {
+                        var p = s.FindProduct(item.ProductId);
+                        <div class="line-item">
+                            @if (!string.IsNullOrEmpty(p?.ImageUrl)) { <img class="line-thumb" src="@p.ImageUrl" alt="" /> }
+                            else { <div class="line-thumb img-fallback" style="font-size:1.4rem" aria-hidden="true">@item.Name[..1]</div> }
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="fw-semibold d-block text-truncate" href="/shop/@s.Slug/product/@item.ProductId" style="color:var(--s-ink)">@item.Name</a>
+                                <div class="small text-muted">Rs. @item.UnitPrice.ToString("N0") each</div>
+                                <form asp-action="Remove" asp-route-slug="@s.Slug" method="post" class="d-inline" data-no-loading>
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <button type="submit" class="btn btn-link btn-sm p-0 text-muted">Remove</button>
+                                </form>
+                            </div>
+                            <form asp-action="Update" asp-route-slug="@s.Slug" method="post" data-autosubmit data-no-loading>
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <div class="qty">
+                                    <button type="button" data-qty="-1" aria-label="Decrease quantity of @item.Name">−</button>
+                                    <input type="number" name="quantity" value="@item.Quantity" min="0" max="50" aria-label="Quantity of @item.Name" />
+                                    <button type="button" data-qty="1" aria-label="Increase quantity of @item.Name">+</button>
+                                </div>
+                                <noscript><button type="submit" class="btn btn-sm btn-store-ghost mt-1">Update</button></noscript>
+                            </form>
+                            <div class="fw-bold text-end" style="min-width:96px">Rs. @item.LineTotal.ToString("N0")</div>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <a href="/shop/@s.Slug">← Continue shopping</a>
+                    <form asp-action="Clear" asp-route-slug="@s.Slug" method="post" data-confirm="Empty your cart?"><button type="submit" class="btn btn-link btn-sm text-muted p-0">Empty cart</button></form>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="store-card">
+                    <h2 class="h5">Order summary</h2>
+                    <div class="summary-row"><span>Items</span><span>@Model.Count</span></div>
+                    <div class="summary-row summary-total"><span>Total</span><span>Rs. @Model.Total.ToString("N0")</span></div>
+                    <p class="small text-muted mt-2">Prices are confirmed at checkout. Delivery is arranged directly with @s.Name.</p>
+                    <a class="btn btn-store btn-lg w-100" href="/shop/@s.Slug/checkout">Checkout</a>
+                    <p class="small text-muted text-center mt-2 mb-0">No account needed.</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

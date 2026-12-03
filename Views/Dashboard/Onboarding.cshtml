@@ -1,0 +1,94 @@
+@model OnboardingViewModel
+@using Ordella_deliverable2.Services
+@inject Ordella_deliverable2.Services.IImageStorageService Images
+@{ ViewData["Title"] = "Set up your shop"; }
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Step 2 of 2 · Your storefront</span>
+        <h1>What type of business are you creating?</h1>
+        <p>We'll give your storefront a template and suggested sections made for it. You can change both later.</p>
+    </div>
+</div>
+
+<form asp-action="Onboarding" method="post" enctype="multipart/form-data" novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <fieldset>
+        <legend class="visually-hidden">Business category</legend>
+        <div class="niche-grid">
+            @foreach (var n in NicheCatalog.Niches)
+            {
+                var theme = NicheCatalog.For(n.DefaultTheme);
+                <label class="niche-option">
+                    <input type="radio" name="Category" value="@n.Category" @(Model.Category == n.Category ? "checked" : "") required />
+                    <span class="niche-card">
+                        <img src="@n.Image" alt="" />
+                        <span class="body d-block">
+                            <h3>@n.Title</h3>
+                            <p>@n.Description</p>
+                            <span class="small fw-semibold d-block mt-2" style="color:var(--gold-dark)">@theme.Name template</span>
+                        </span>
+                    </span>
+                    <span class="niche-check" aria-hidden="true">✓</span>
+                </label>
+            }
+        </div>
+        <span asp-validation-for="Category" class="text-danger d-block mt-2"></span>
+    </fieldset>
+
+    <div id="step-details" class="form-card mt-4">
+        <div class="form-section">
+            <h2>Shop details</h2>
+            <p class="text-muted small">This is what customers see at the top of your storefront.</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g. Sara's Bakehouse" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Tagline" class="form-label">Tagline (optional)</label>
+                    <input asp-for="Tagline" class="form-control" placeholder="e.g. Small-batch cakes, baked to order" />
+                    <span asp-validation-for="Tagline" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">About your shop (optional)</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ContactEmail" class="form-label"></label>
+                    <input asp-for="ContactEmail" class="form-control" type="email" />
+                    <span asp-validation-for="ContactEmail" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+        <div class="form-section">
+            <h2>Logo and banner</h2>
+            <p class="text-muted small">Optional — you can add these later in Shop Settings.</p>
+            <div class="row g-3">
+                <div class="col-md-5"><partial name="_ImageUpload" model='new ImageUploadField("LogoFile", "Logo", null, Images.MaxBytes, Hint: "square works best")' /></div>
+                <div class="col-md-7"><partial name="_ImageUpload" model='new ImageUploadField("BannerFile", "Banner", null, Images.MaxBytes, Wide: true, Hint: "wide image, e.g. 1600×600")' /></div>
+            </div>
+        </div>
+        <div class="form-section">
+            <h2>Suggested sections</h2>
+            <p class="text-muted small">Sections organise your storefront. Untick any you don't need — you can add, rename and reorder them any time.</p>
+            @foreach (var n in NicheCatalog.Niches)
+            {
+                <div data-niche-sections="@n.Category" @(Model.Category == n.Category ? "" : "hidden")>
+                    @foreach (var s in n.SuggestedSections)
+                    {
+                        <label class="chip-check">
+                            <input type="checkbox" name="SelectedSections" value="@s" @(Model.Category != n.Category ? "disabled" : "") @(Model.Category != n.Category || Model.SelectedSections.Count == 0 || Model.SelectedSections.Contains(s) ? "checked" : "") />
+                            <span>@s</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+        <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn btn-ink btn-lg" data-loading-text="Creating your shop…">Create my shop</button>
+        </div>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,4 +1,60 @@
 @model CheckoutViewModel
-@{ViewData["Title"]="Place an order";Shop shop=ViewBag.Shop;}
-<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-7"><span class="eyebrow">ORDER REQUEST</span><h1>Order from @shop.Name</h1><p class="text-muted">Submit your contact details and the shop owner will follow up to confirm your order.</p><div class="card border-0 shadow-sm p-4 mb-4"><h5>Available products</h5>@foreach(var p in shop.Products.Where(p=>p.IsAvailable)){<div class="d-flex justify-content-between border-bottom py-2"><span>@p.Name</span><strong>Rs. @p.Price.ToString("N0")</strong></div>}</div><form asp-action="Checkout" method="post"><input type="hidden" name="shopId" value="@shop.Id"/><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="mb-3"><label asp-for="CustomerName" class="form-label">Your name</label><input asp-for="CustomerName" class="form-control"/><span asp-validation-for="CustomerName" class="text-danger"></span></div><div class="mb-3"><label asp-for="CustomerEmail" class="form-label">Email</label><input asp-for="CustomerEmail" class="form-control"/><span asp-validation-for="CustomerEmail" class="text-danger"></span></div><div class="mb-3"><label asp-for="CustomerPhone" class="form-label">Phone</label><input asp-for="CustomerPhone" class="form-control"/><span asp-validation-for="CustomerPhone" class="text-danger"></span></div><div class="mb-3"><label asp-for="Notes" class="form-label">Order notes</label><textarea asp-for="Notes" class="form-control"></textarea></div><button class="btn btn-dark rounded-pill px-4">Submit order request</button></form></div></div></div>
-@section Scripts{<partial name="_ValidationScriptsPartial"/>}
+@{
+    var s = (Storefront)ViewData["Store"]!;
+    var cart = (Cart)ViewBag.Cart;
+    ViewData["Title"] = "Checkout";
+}
+<div class="container store-page">
+    <nav class="store-crumbs" aria-label="Breadcrumb"><a href="/shop/@s.Slug">@s.Name</a><span aria-hidden="true"> / </span><a href="/shop/@s.Slug/cart">Cart</a><span aria-hidden="true"> / </span><span aria-current="page">Checkout</span></nav>
+    <h1>Checkout</h1>
+    <p class="text-muted mb-4">No account needed — just tell @s.Name where to deliver.</p>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form asp-action="Checkout" asp-route-slug="@s.Slug" method="post" class="store-card" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <h2 class="h5 mb-3">Your details</h2>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="CustomerName" class="form-label"></label>
+                        <input asp-for="CustomerName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CustomerEmail" class="form-label"></label>
+                        <input asp-for="CustomerEmail" class="form-control" type="email" autocomplete="email" />
+                        <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CustomerPhone" class="form-label"></label>
+                        <input asp-for="CustomerPhone" class="form-control" type="tel" autocomplete="tel" />
+                        <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                    </div>
+                </div>
+                <h2 class="h5 mt-4 mb-3">Delivery</h2>
+                <div class="mb-3">
+                    <label asp-for="DeliveryAddress" class="form-label"></label>
+                    <textarea asp-for="DeliveryAddress" class="form-control" rows="2" autocomplete="street-address" placeholder="House, street, area, city"></textarea>
+                    <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Preferred delivery date, message on the cake, size…"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-store btn-lg w-100" data-loading-text="Placing your order…">Place order · Rs. @cart.Total.ToString("N0")</button>
+                <p class="small text-muted mt-3 mb-0">Your details are shared only with @s.Name so they can fulfil your order. Payment and delivery are arranged directly with the seller.</p>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <div class="store-card">
+                <div class="d-flex justify-content-between"><h2 class="h5">Your order</h2><a href="/shop/@s.Slug/cart" class="small">Edit cart</a></div>
+                @foreach (var i in cart.Items)
+                {
+                    <div class="summary-row"><span>@i.Name × @i.Quantity</span><span>Rs. @i.LineTotal.ToString("N0")</span></div>
+                }
+                <div class="summary-row summary-total"><span>Total</span><span>Rs. @cart.Total.ToString("N0")</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,28 @@
+# Deliverable 4 — build and deploy Ordella to Azure App Service on every push to main.
+# Setup: in Azure Portal > App Service > Overview > "Get publish profile", then add it to
+# GitHub > Settings > Secrets and variables > Actions as AZURE_WEBAPP_PUBLISH_PROFILE.
+name: Deploy Ordella to Azure App Service
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: ordella-app   # change to your App Service name
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet publish Ordellla_deliverable2.csproj -c Release -o ./publish
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ./publish

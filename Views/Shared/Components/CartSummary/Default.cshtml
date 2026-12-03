@@ -1,0 +1,6 @@
+@model Cart
+@{ var active = ViewContext.RouteData.Values["controller"]?.ToString() == "Cart" || ViewContext.RouteData.Values["action"]?.ToString() == "Checkout"; }
+<a class="@(active ? "active" : "")" href="/shop/@ViewBag.Slug/cart" aria-label="Cart, @Model.Count item@(Model.Count == 1 ? "" : "s")">
+    <span aria-hidden="true">🛍</span><span class="lbl">Cart</span>
+    <span class="cart-count" data-cart-count>@Model.Count</span>
+</a>

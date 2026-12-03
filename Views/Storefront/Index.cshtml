@@ -1,0 +1,8 @@
+@model StorefrontPageViewModel
+@using Ordella_deliverable2.Services
+@{
+    ViewData["Title"] = Model.Store.Name;
+    var theme = NicheCatalog.For(Model.Store.Theme);
+}
+@* Each business category has its own template partial with a different structure (Views/Storefront/Themes). *@
+<partial name="@theme.Partial" model="Model" />
