@@ -1,0 +1,53 @@
+@model CustomerOrder
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+    ViewData["Parent"] = "Orders"; ViewData["ParentAction"] = "Orders";
+}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Placed @Clock.ToLocal(Model.CreatedAt).ToString("dddd, d MMMM yyyy 'at' h:mm tt")</span>
+        <h1>Order #@Model.OrderNumber</h1>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+    <a class="btn btn-ghost" asp-action="Calendar" asp-route-date="@DateOnly.FromDateTime(Clock.ToLocal(Model.CreatedAt)).ToString("yyyy-MM-dd")">See this day in the calendar</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-title"><h2>Progress</h2></div>
+            <partial name="_OrderTimeline" model="Model" />
+            <hr class="my-4" />
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <span class="fw-semibold">Update status</span>
+                <partial name="_StatusForm" model="Model" view-data='new ViewDataDictionary(ViewData) { ["ReturnUrl"] = $"/Dashboard/OrderDetails/{Model.Id}" }' />
+            </div>
+            <p class="small text-muted mt-2 mb-0">The customer's tracking page updates instantly when you change the status.</p>
+        </div>
+        <div class="panel">
+            <div class="panel-title"><h2>Items</h2></div>
+            <table class="table-clean">
+                <thead><tr><th>Product</th><th>Unit price</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr><td>@i.ProductName</td><td>Rs. @i.UnitPrice.ToString("N0")</td><td>@i.Quantity</td><td class="text-end">Rs. @((i.UnitPrice * i.Quantity).ToString("N0"))</td></tr>
+                }
+                </tbody>
+                <tfoot><tr><td colspan="3" class="fw-bold">Order total</td><td class="text-end fw-bold">Rs. @Model.Total.ToString("N0")</td></tr></tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel">
+            <h2 class="h5">Customer</h2>
+            <dl class="mb-0">
+                <dt class="small text-muted">Name</dt><dd>@Model.CustomerName</dd>
+                <dt class="small text-muted">Email</dt><dd><a href="mailto:@Model.CustomerEmail">@Model.CustomerEmail</a></dd>
+                <dt class="small text-muted">Phone</dt><dd><a href="tel:@Model.CustomerPhone">@Model.CustomerPhone</a></dd>
+                <dt class="small text-muted">Delivery address</dt><dd>@(Model.DeliveryAddress ?? "Not provided (older order)")</dd>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes)) { <dt class="small text-muted">Notes</dt><dd>@Model.Notes</dd> }
+            </dl>
+        </div>
+    </div>
+</div>

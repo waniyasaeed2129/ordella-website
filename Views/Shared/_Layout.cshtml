@@ -1,1 +1,109 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>@ViewData["Title"] - Ordella</title><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/><link rel="stylesheet" href="~/css/site.css"/></head><body><nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top"><div class="container"><a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">ordella<span class="brand-dot">.</span></a><button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="nav"><ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2"><li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>@if(User.Identity?.IsAuthenticated==true){<li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-link nav-link">Log out</button></form></li>}else{<li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Log in</a></li><li class="nav-item"><a class="btn btn-dark rounded-pill px-4" asp-controller="Account" asp-action="Register">Get started</a></li>}</ul></div></div></nav><main>@RenderSection("PageHeader", required: false)@RenderBody()</main><footer class="footer"><div class="container py-4 d-flex justify-content-between"><span>© 2026 Ordella</span><a asp-controller="Home" asp-action="Privacy">Privacy</a></div></footer><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>@await RenderSectionAsync("Scripts", required: false)</body></html>
+@* Public marketing layout: Home, How it works, Features, Sign in, Create your shop.
+   Never shows a customer cart or seller management navigation. *@
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{
+    var isSeller = User.Identity?.IsAuthenticated == true && User.IsInRole("Seller");
+    var contactEmail = Config["Ordella:ContactEmail"];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? t + " · Ordella" : "Ordella — your own little online shop")</title>
+    <meta name="description" content="Ordella helps home bakers, makers and independent sellers create their own online storefront, share one link and manage every order." />
+    <partial name="_Fonts" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg py-3" aria-label="Main">
+            <div class="container">
+                <a class="brand" asp-controller="Home" asp-action="Index">ordella<span>.</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Open menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="publicNav">
+                    <ul class="navbar-nav site-nav mx-lg-auto gap-lg-1 mt-3 mt-lg-0">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#how">How it works</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
+                    </ul>
+                    <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
+                        @if (isSeller)
+                        {
+                            <a class="btn btn-ink" asp-controller="Dashboard" asp-action="Index">Go to dashboard</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" data-no-loading><button class="btn btn-ghost w-100">Log out</button></form>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Account" asp-action="Logout" method="post" data-no-loading><button class="btn btn-ghost w-100">Log out</button></form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-ghost" asp-controller="Account" asp-action="Login">Sign in</a>
+                            <a class="btn btn-ink" asp-controller="Account" asp-action="Register">Create your shop</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+        @RenderSection("PageHeader", required: false)
+        @if (ViewData["HideFlash"] is not true)
+        {
+            <div class="container"><partial name="_Alerts" /></div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <a class="brand" asp-controller="Home" asp-action="Index">ordella<span>.</span></a>
+                    <p class="mt-3 mb-0" style="max-width:380px">Ordella gives independent sellers their own storefront, one link to share and a calm place to manage every order. Built as an academic web project with ASP.NET Core.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h4>Ordella</h4>
+                    <ul>
+                        <li><a href="/#about">About</a></li>
+                        <li><a href="/#how">How it works</a></li>
+                        <li><a href="/#features">Features</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h4>Sellers</h4>
+                    <ul>
+                        <li><a asp-controller="Account" asp-action="Register">Create your shop</a></li>
+                        <li><a asp-controller="Account" asp-action="Login">Seller sign in</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h4>Legal &amp; contact</h4>
+                    <ul>
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                        @if (!string.IsNullOrWhiteSpace(contactEmail))
+                        {
+                            <li><a href="mailto:@contactEmail">@contactEmail</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between gap-2 border-top mt-4 pt-4 small">
+                <span>© @DateTime.UtcNow.Year Ordella</span>
+                <span>Customers never need an account to order.</span>
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-area" aria-live="polite"></div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

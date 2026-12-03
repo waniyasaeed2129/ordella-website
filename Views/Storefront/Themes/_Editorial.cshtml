@@ -1,0 +1,57 @@
+@* Template: Editorial (Clothing & Shoes) — full-bleed campaign hero, sticky uppercase category tabs,
+   lookbook grid where each section opens with a large 2×2 "lead look", tall 3:4 photography and
+   a slide-up quick-add bar. *@
+@model StorefrontPageViewModel
+@{ var s = Model.Store; }
+<section class="editorial-hero" style="@(s.BannerUrl is null ? "background-image:linear-gradient(120deg,#1b1b1b,#3a3a3a)" : $"background-image:url('{s.BannerUrl}')")">
+    <div class="container inner">
+        <span class="eyebrow" style="color:#c2a878">New collection</span>
+        <h1 class="mt-2">@s.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(s.Tagline ?? s.Description)) { <p class="mt-3">@(s.Tagline ?? s.Description)</p> }
+        <a href="#shop" class="btn mt-2" style="background:#fff;color:#111">Shop now</a>
+    </div>
+</section>
+
+@if (s.Sections.Count > 0)
+{
+    <nav class="editorial-tabs" aria-label="Categories" id="shop">
+        <div class="container inner">
+            <a class="@(Model.ActiveSectionId is null ? "active" : "")" href="/shop/@s.Slug#shop">All</a>
+            @foreach (var sec in s.Sections)
+            {
+                <a class="@(Model.ActiveSectionId == sec.Id ? "active" : "")" href="/shop/@s.Slug?section=@sec.Id#shop">@sec.Name</a>
+            }
+        </div>
+    </nav>
+}
+
+<div class="container" id="@(s.Sections.Count > 0 ? "collection" : "shop")">
+    <partial name="~/Views/Storefront/_StoreMessages.cshtml" />
+    @if (s.ProductCount == 0)
+    {
+        <div class="store-empty my-5"><h2>Coming soon</h2><p class="text-muted mb-0">The next collection is on its way.</p></div>
+    }
+    @foreach (var group in Model.Groups("More", "The collection"))
+    {
+        <section class="editorial-section section-anchor" aria-label="@group.Name">
+            <div class="editorial-section-head"><h2>@group.Name</h2><span>@group.Products.Count piece@(group.Products.Count == 1 ? "" : "s")</span></div>
+            <div class="editorial-grid">
+                @for (var i = 0; i < group.Products.Count; i++)
+                {
+                    var p = group.Products[i];
+                    <article class="editorial-item product-tile @(i == 0 && group.Products.Count >= 3 ? "lead-look" : "")">
+                        <div class="product-media">
+                            <a href="/shop/@s.Slug/product/@p.Id" class="d-block h-100" aria-label="@p.Name details"><partial name="~/Views/Storefront/_ProductImage.cshtml" model="p" /></a>
+                            <form class="quick" asp-controller="Cart" asp-action="Add" asp-route-slug="@s.Slug" method="post" data-no-loading>
+                                <input type="hidden" name="productId" value="@p.Id" />
+                                <button type="submit" class="btn" aria-label="Add @p.Name to cart">Quick add +</button>
+                            </form>
+                        </div>
+                        <h3><a href="/shop/@s.Slug/product/@p.Id">@p.Name</a></h3>
+                        <div class="price">Rs. @p.Price.ToString("N0")</div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</div>

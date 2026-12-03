@@ -1,1 +1,19 @@
-@{ViewData["Title"]="Privacy";}<section class="container py-5"><h1>Privacy</h1><p>Ordella is an academic prototype. Account and order information is stored in the project's configured database for demonstration purposes.</p></section>
+@{ ViewData["Title"] = "Privacy"; }
+<section class="section">
+    <div class="container container-narrow">
+        <span class="eyebrow">Privacy</span>
+        <h1 class="mt-2 mb-4">How Ordella handles your information</h1>
+        <p class="lead">Ordella is an academic prototype. Information is stored only in this installation's configured database.</p>
+        <h2 class="h4 mt-5">Sellers</h2>
+        <p>Seller accounts are managed with ASP.NET Core Identity. Passwords are stored as salted hashes, never in plain text.</p>
+        <h2 class="h4 mt-4">Customers</h2>
+        <p>Customers do not create accounts. When you place an order, the name, email, phone number and delivery address you enter are shared with that shop's seller so they can fulfil your order.</p>
+        <h2 class="h4 mt-4">Cookies</h2>
+        <ul>
+            <li><strong>Session cookie</strong> — remembers your shopping cart while you browse (expires after 30 minutes of inactivity).</li>
+            <li><strong>Order access cookie</strong> — a secure, HTTP-only cookie for each shop you order from, so you can come back to “My orders” on the same device. It contains random access codes, not personal details, and expires after 180 days without use.</li>
+            <li><strong>Seller sign-in cookie</strong> — keeps sellers signed in to their dashboard.</li>
+        </ul>
+        <p>Anyone who has your private tracking link can view that order's status, so only share it with people you trust.</p>
+    </div>
+</section>

@@ -1,56 +1,84 @@
-# Ordella — Deliverable 2 (ASP.NET Core MVC)
+# Ordella — ASP.NET Core MVC (Deliverable 4: 50% milestone)
 
-Ordella is a storefront builder and order-request prototype for independent sellers. Each seller owns a separate public storefront and shares its URL directly; this is intentionally **not** a central multi-vendor marketplace.
+Ordella is a storefront builder for independent sellers (home bakers, crafters, small clothing labels).
+Every seller gets **their own storefront** at `/shop/{slug}` and shares that link directly with customers.
+It is intentionally **not** a central marketplace.
+
+> Deliverable 4 adds the generic repository, view components, sessions, SignalR notifications, in-memory
+> caching and Azure readiness, plus the complete seller/customer workflow and UX refinement.
+> Details: `DELIVERABLE_4_GUIDE.md` · Tests: `TESTING_CHECKLIST.md` · Azure: `DEPLOYMENT_AZURE.md`
 
 ## Technology
-- ASP.NET Core MVC / .NET 8
-- C# and Razor views
-- ASP.NET Core Identity with Seller and Customer roles
-- Entity Framework Core 8 and SQL Server LocalDB
-- Bootstrap 5
+- ASP.NET Core MVC / .NET 8, C#, Razor views, Bootstrap 5 (custom design system on top)
+- ASP.NET Core Identity (Seller role), EF Core 8 + SQL Server / LocalDB, Dapper (Deliverable 3 repositories)
+- SignalR (optional Azure SignalR Service), IMemoryCache, ASP.NET Core session, health checks, rate limiting
 
-## Included functionality
-- Responsive Ordella landing page
-- Registration with Seller / Customer role selection and login/logout
-- Seller-only dashboard and shop profile management
-- Unique public shop slug and publish/unpublish control
-- Product create/list/delete and availability
-- Public seller-specific storefront
-- Customer order-request form and confirmation reference
-- Seller order list and status updates
-- Identity role seed on application startup
+## Three separate experiences
+| Who | Where | Layout | Navigation |
+|---|---|---|---|
+| Visitors | `/` | `_Layout` (public site) | Home · How it works · Features · Sign in · Create your shop |
+| Sellers | `/Dashboard/...` (login, Seller role) | `_SellerLayout` (sidebar) | Dashboard · My Shop · Products · Sections · Orders · Order Calendar · Notifications · Shop Settings · Log out |
+| Customers (guests) | `/shop/{slug}/...` | `_StorefrontLayout` (seller's brand + template) | Shop · Cart · My orders |
+
+Customers never register. They never see seller links, notifications, the admin area or the registration pages.
+
+## Main features
+- **Seller onboarding.** "What type of business are you creating?" Options: Cooking & Baking, Crafts & Painting, Clothing & Shoes, Other. The choice picks a storefront template and suggested sections.
+- **Four storefront templates with different layouts**: Patisserie, Atelier, Editorial, Classic. Sellers can switch templates later and set an accent colour.
+- **Shop sections.** Create, rename, reorder, hide and delete sections, and assign products to them. Customers can filter by section.
+- **Image uploads** (JPG/PNG/WebP, up to 5 MB) for logos, banners and products. Content is checked by file signature, files get random names, and replaced files are deleted.
+- **Guest orders.**
+  - Session cart per storefront; checkout re-prices everything from the database.
+  - Orders are stored permanently in SQL Server.
+  - Each order gets a private tracking link and an HttpOnly cookie, so the customer's order history survives closing the browser.
+- **Order statuses.** Received → Confirmed → In Progress → Ready → Delivered → Completed, plus Cancelled. Each change is recorded in a timeline and pushed live to the seller and the customer.
+- **Seller tools:**
+  - Dashboard with real statistics.
+  - Orders list with status filters.
+  - Monthly **order calendar**.
+  - Notifications page with live toasts and a bell counter.
+- **Multi-seller and multi-tenant.** Unlimited sellers. Unique emails and unique shop links. Every query, cache key and SignalR message is scoped to the owning shop.
 
 ## Run locally (Visual Studio 2022)
 1. Install the .NET 8 SDK and open `Ordellla_deliverable2.csproj`.
-2. Ensure SQL Server LocalDB is installed. In PowerShell run `sqllocaldb start MSSQLLocalDB`.
-3. Open **Tools → NuGet Package Manager → Package Manager Console**. Set Default project to this project.
-4. Run:
-   ```powershell
-   Add-Migration InitialCreate
-   Update-Database
-   ```
-   If `Add-Migration` is unavailable, restore/build the project and ensure `Microsoft.EntityFrameworkCore.Tools` 8.0.34 is installed.
-5. Run the project (F5). Register a Seller account, create a shop, add products, publish it, then open the public storefront URL from the dashboard. Register a Customer account separately if you want to test the customer login flow.
+2. Make sure SQL Server LocalDB is running: `sqllocaldb start MSSQLLocalDB`.
+3. Create or upgrade the database. The project ships its migrations; **do not** run `Add-Migration`.
+   - **New database:** run `Update-Database` in the Package Manager Console.
+   - **Existing database you created earlier with your own `Add-Migration InitialCreate`:**
+     1. Back up the database.
+     2. Remove your own locally generated files from `Migrations/`. The project's migrations replace them.
+     3. Run `Database/baseline-existing-database.sql` once against your database (SSMS, or *SQL Server Object Explorer → New Query*). It only records the baseline migration; it does not touch your tables or data.
+     4. Run `Update-Database`.
 
-## Notes / academic prototype scope
-- The order form currently creates a basic order request from all currently available products (quantity one each). It is a simplified demonstration, not a full cart/checkout implementation.
-- Payment gateway, delivery integrations, AI menu extraction, preorder slot/capacity validation, image upload storage, expense tracking, and advanced analytics are not implemented in this version.
-- Customer storefront ordering is guest-friendly and does not require customer login.
-- LocalDB is for development. For IIS/public hosting, configure an appropriate SQL Server instance and update the connection string.
-- Do not commit real credentials or production secrets.
+     The upgrade migration adds the new columns and tables. It turns your existing product categories into shop sections and keeps every shop, product and order.
+4. Press F5. Open **Create your shop**, register, choose a business type, add products, then **Publish**.
+   Open the store link in a private window to shop as a guest.
+
+## Configuration (`appsettings.json`)
+| Key | Default | Purpose |
+|---|---|---|
+| `ConnectionStrings:DefaultConnection` | LocalDB | Database |
+| `Ordella:TimeZone` | `Asia/Karachi` | Business time zone for the calendar and dates. All data is stored in UTC. |
+| `Ordella:ContactEmail` | empty | When set, a *Contact* link appears in the public footer |
+| `GuestOrders:AccessDays` | 180 | How long a guest's order cookie and tracking link stay valid. Renewed on each visit. |
+| `GuestOrders:AlwaysSecureCookie` | false (true in Production) | Forces the `Secure` flag behind TLS-terminating proxies |
+| `Uploads:MaxBytes` | 5242880 | Upload size limit |
+| `Uploads:PhysicalPath` | empty (uses `wwwroot/uploads`) | Store uploads outside the app folder (Azure, see `DEPLOYMENT_AZURE.md`) |
+| `Database:MigrateOnStartup` | false | Apply EF migrations at start-up |
+| `Azure:SignalR:ConnectionString` | empty | Enables Azure SignalR Service when set |
+
+Never commit real connection strings or keys. Use User Secrets locally and App Service settings on Azure.
 
 ## Project structure
-- `Controllers/` MVC controllers
-- `Models/` shop, product, order and view models
-- `Data/` EF Core context and role seeding
-- `Views/` Razor UI
-- `wwwroot/` Bootstrap, JavaScript and site styling
+- `Controllers/`: public (`Home`, `Account`), storefront (`Storefront`, `Cart`, `Order`), seller (`Dashboard/*.cs` partial classes) and `Ajax`.
+- `Models/`: entities (`Shop`, `ShopSection`, `Product`, `CustomerOrder`, `OrderItem`, `OrderStatusEvent`) and view models.
+- `Services/`: cart, guest order access, image storage, cache, notifications, niche catalog, store clock.
+- `Repositories/`: generic `IRepository<T>` plus the Deliverable 3 Dapper repositories.
+- `Hubs/`, `ViewComponents/`, `Views/` (Storefront templates live in `Views/Storefront/Themes/`).
+- `Migrations/`: `InitialCreate` (baseline) and `StorefrontNichesSectionsGuestOrders` (upgrade with data backfill).
+- `Database/baseline-existing-database.sql`: one-time helper for databases created before the shipped migrations.
 
-
-## Deliverable 3 additions
-- Dapper data access with three repository interfaces and implementations.
-- Dependency Injection registration for repositories.
-- AJAX JSON endpoints for shops/products and seller-only availability updates.
-- Strengthened Identity password and lockout configuration.
-- Optional Razor layout sections for page-specific headers and scripts.
-- See `DELIVERABLE_3_GUIDE.md`, `DEPLOYMENT_IIS.md`, and `TESTING_CHECKLIST.md`.
+## Scope notes (academic prototype)
+- No online payment gateway, courier integration or email sending. Customers keep a private tracking link instead.
+- Uploaded images are stored on the server's disk. For production scale-out, Azure Blob Storage is recommended (`DEPLOYMENT_AZURE.md`).
+- Fonts load from Google Fonts. Without internet access the pages fall back to system fonts.

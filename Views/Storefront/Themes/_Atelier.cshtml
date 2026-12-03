@@ -1,0 +1,74 @@
+@* Template: Atelier (Crafts & Painting) — split hero with a framed banner, a sticky numbered
+   section index (like gallery wings) and a masonry gallery of matted works with museum-style labels. *@
+@model StorefrontPageViewModel
+@{
+    var s = Model.Store;
+    var words = s.Name.Split(' ', 2);
+}
+<section class="atelier-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="eyebrow" style="color:var(--s-accent)">Handmade · One of a kind</span>
+                <h1 class="mt-2"><span class="u">@words[0]</span>@(words.Length > 1 ? " " + words[1] : "")</h1>
+                @if (!string.IsNullOrWhiteSpace(s.Tagline)) { <p class="lead mt-3" style="font-family:var(--s-heading);font-size:1.5rem;font-style:italic">@s.Tagline</p> }
+                @if (!string.IsNullOrWhiteSpace(s.Description)) { <p class="text-muted">@s.Description</p> }
+                <a href="#gallery" class="btn btn-store mt-2">Explore the collection</a>
+            </div>
+            <div class="col-lg-6">
+                <div class="atelier-frame"><div class="img" role="img" aria-label="@s.Name banner" style="@(s.BannerUrl is null ? "" : $"background-image:url('{s.BannerUrl}')")"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-4" id="gallery">
+    <partial name="~/Views/Storefront/_StoreMessages.cshtml" />
+    @if (s.ProductCount == 0)
+    {
+        <div class="store-empty my-4"><h2>The studio is preparing new work</h2><p class="text-muted mb-0">No pieces are available right now. Please visit again soon.</p></div>
+    }
+    else
+    {
+        <div class="atelier-layout mt-3">
+            <aside class="atelier-index" aria-label="Collection index">
+                <h2>The collection</h2>
+                <ol>
+                    <li><a class="@(Model.ActiveSectionId is null ? "active" : "")" href="/shop/@s.Slug#gallery">All works</a></li>
+                    @foreach (var sec in s.Sections)
+                    {
+                        <li><a class="@(Model.ActiveSectionId == sec.Id ? "active" : "")" href="/shop/@s.Slug?section=@sec.Id#gallery">@sec.Name</a></li>
+                    }
+                </ol>
+            </aside>
+            <div>
+                @foreach (var group in Model.Groups("Further works", "Works"))
+                {
+                    <section class="atelier-wing section-anchor" aria-label="@group.Name">
+                        <h2>@group.Name</h2>
+                        <div class="atelier-gallery">
+                            @foreach (var p in group.Products)
+                            {
+                                <article class="atelier-piece product-tile">
+                                    <a class="mat d-block" href="/shop/@s.Slug/product/@p.Id" aria-label="@p.Name details">
+                                        <div class="product-media"><partial name="~/Views/Storefront/_ProductImage.cshtml" model="p" /></div>
+                                    </a>
+                                    <div class="museum-label">
+                                        <div>
+                                            <h3><a href="/shop/@s.Slug/product/@p.Id">@p.Name</a></h3>
+                                            <div class="meta">@(p.SectionName ?? "Original") · Rs. @p.Price.ToString("N0")</div>
+                                        </div>
+                                        <form asp-controller="Cart" asp-action="Add" asp-route-slug="@s.Slug" method="post" data-no-loading>
+                                            <input type="hidden" name="productId" value="@p.Id" />
+                                            <button type="submit" class="btn btn-sm btn-store-ghost" aria-label="Add @p.Name to cart">Add</button>
+                                        </form>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+        </div>
+    }
+</div>

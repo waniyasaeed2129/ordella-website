@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" role="img" aria-labelledby="t"><title id="t">Illustration of a small independent storefront with an awning, a display window of cakes and handmade goods, and potted plants</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ead9"/><stop offset="1" stop-color="#f8f2e7"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf9f1"/><stop offset="1" stop-color="#efe5d3"/></linearGradient>
+<pattern id="stripe" width="40" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#b0875a"/><rect x="20" width="20" height="10" fill="#f6ecdc"/></pattern></defs>
+<rect width="560" height="480" rx="28" fill="url(#sky)"/>
+<circle cx="455" cy="92" r="46" fill="#ead8bc"/>
+<rect x="70" y="120" width="420" height="300" rx="10" fill="#e9dcc6"/>
+<rect x="70" y="120" width="420" height="42" fill="#5a4a3a"/>
+<text x="280" y="148" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-style="italic" fill="#f4e7d2">your little shop</text>
+<path d="M58 162h444l-14 52H72z" fill="url(#stripe)"/>
+<path d="M58 214c18 0 18 14 37 14s18-14 37-14 18 14 37 14 18-14 37-14 18 14 37 14 18-14 37-14 18 14 37 14 18-14 37-14 18 14 37 14 18-14 37-14 18 14 37 14 18-14 37-14H58z" fill="#9c7448"/>
+<rect x="96" y="246" width="230" height="150" rx="8" fill="#6b5846"/>
+<rect x="104" y="254" width="214" height="134" rx="5" fill="url(#glass)"/>
+<rect x="104" y="340" width="214" height="8" fill="#d8c6a8"/>
+<rect x="128" y="300" width="56" height="40" rx="6" fill="#f2c9c2"/><rect x="128" y="292" width="56" height="12" rx="6" fill="#fff6ec"/><circle cx="156" cy="287" r="6" fill="#c4473f"/>
+<rect x="198" y="314" width="34" height="26" rx="5" fill="#c99a63"/><path d="M198 318h34" stroke="#f8eedd" stroke-width="4"/>
+<circle cx="268" cy="326" r="14" fill="#d9b98e"/><circle cx="268" cy="326" r="6" fill="#8a6440"/>
+<path d="M248 300c0-14 40-14 40 0" fill="none" stroke="#7d9172" stroke-width="5" stroke-linecap="round"/>
+<rect x="128" y="352" width="40" height="30" rx="4" fill="#a9b89c"/><rect x="178" y="356" width="50" height="26" rx="4" fill="#e7b8a6"/><rect x="238" y="350" width="60" height="32" rx="4" fill="#cdb89a"/>
+<rect x="348" y="246" width="112" height="174" rx="8" fill="#5a4a3a"/>
+<rect x="358" y="256" width="92" height="96" rx="46" fill="url(#glass)"/>
+<circle cx="440" cy="340" r="5" fill="#d9b98e"/>
+<rect x="372" y="370" width="64" height="26" rx="5" fill="#fff8ee"/><text x="404" y="388" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#5a4a3a">OPEN</text>
+<rect x="40" y="418" width="480" height="14" rx="7" fill="#d7c5a8"/>
+<path d="M44 418c-6-30 6-58 22-70 12 18 16 44 6 70z" fill="#7d9172"/><path d="M66 418c4-26 20-44 38-48-2 22-10 38-24 48z" fill="#93a585"/><rect x="40" y="398" width="56" height="26" rx="6" fill="#c08a5d"/>
+<path d="M500 418c6-30-6-58-22-70-12 18-16 44-6 70z" fill="#7d9172"/><rect x="466" y="398" width="56" height="26" rx="6" fill="#c08a5d"/>
+<g transform="translate(330 40)"><rect width="190" height="62" rx="16" fill="#fffdf8" stroke="#e5d9c4"/><circle cx="32" cy="31" r="16" fill="#efe1c8"/><path d="M25 31l5 5 9-10" fill="none" stroke="#8a6a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="58" y="27" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#2b2822">New order</text><text x="58" y="44" font-family="Inter,Arial,sans-serif" font-size="11" fill="#7a7468">from your store link</text></g>
+</svg>

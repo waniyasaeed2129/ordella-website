@@ -1,0 +1,22 @@
+@{
+    // Rendered when a shop is not published/does not exist, or a product is not on sale.
+    var store = ViewData["Store"] as Storefront;
+    Layout = store is null ? "_Layout" : "_StorefrontLayout";
+    ViewData["Title"] = "Not found";
+}
+<section class="@(store is null ? "section" : "store-page")">
+    <div class="container" style="max-width:640px">
+        @if (store is null)
+        {
+            <partial name="_EmptyState" model='new EmptyStateModel("?", "This shop isn’t available", "The link may be mistyped, or the seller may have unpublished their shop.")' />
+        }
+        else
+        {
+            <div class="store-empty">
+                <h1 class="h3">That item isn’t available</h1>
+                <p class="text-muted">It may have sold out or been taken off the menu.</p>
+                <a class="btn btn-store" href="/shop/@store.Slug">Back to @store.Name</a>
+            </div>
+        }
+    </div>
+</section>

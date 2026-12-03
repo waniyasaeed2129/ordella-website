@@ -1,0 +1,66 @@
+@model SectionsPageViewModel
+@{ ViewData["Title"] = "Sections"; }
+<div class="page-head">
+    <div><span class="eyebrow">Storefront</span><h1>Sections</h1><p>Sections group your products on the storefront. Reorder them, rename them, or hide them for a while.</p></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-title"><h2>Your sections</h2><span class="small text-muted">Shown to customers in this order</span></div>
+            @if (Model.Sections.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyStateModel("☰", "No sections yet", "Add a section, or start from one of the suggestions.")' />
+            }
+            @for (var i = 0; i < Model.Sections.Count; i++)
+            {
+                var s = Model.Sections[i];
+                <div class="section-row @(s.IsVisible ? "" : "is-hidden")">
+                    <div class="order-btns">
+                        <form asp-action="MoveSection" asp-route-id="@s.Id" method="post" data-no-loading><input type="hidden" name="direction" value="up" /><button type="submit" aria-label="Move @s.Name up" @(i == 0 ? "disabled" : "")>▲</button></form>
+                        <form asp-action="MoveSection" asp-route-id="@s.Id" method="post" data-no-loading><input type="hidden" name="direction" value="down" /><button type="submit" aria-label="Move @s.Name down" @(i == Model.Sections.Count - 1 ? "disabled" : "")>▼</button></form>
+                    </div>
+                    <form asp-action="RenameSection" asp-route-id="@s.Id" method="post" class="name-form" data-no-loading>
+                        <label class="visually-hidden" for="sec-@s.Id">Section name</label>
+                        <input id="sec-@s.Id" name="Name" value="@s.Name" maxlength="60" required class="form-control" />
+                        <button type="submit" class="btn btn-sm btn-soft">Rename</button>
+                    </form>
+                    <a class="small text-nowrap" asp-action="Products" asp-route-section="@s.Id">@s.ProductCount product@(s.ProductCount == 1 ? "" : "s")</a>
+                    <form asp-action="ToggleSection" asp-route-id="@s.Id" method="post" data-no-loading>
+                        <button type="submit" class="status @(s.IsVisible ? "status-delivered" : "status-cancelled") border-0" title="Click to @(s.IsVisible ? "hide" : "show")">@(s.IsVisible ? "Visible" : "Hidden")</button>
+                    </form>
+                    <form asp-action="DeleteSection" asp-route-id="@s.Id" method="post" data-confirm="Delete the “@s.Name” section? Its @s.ProductCount product(s) will be kept and moved to “No section”.">
+                        <button type="submit" class="btn btn-sm btn-danger-soft" aria-label="Delete section @s.Name">Delete</button>
+                    </form>
+                </div>
+            }
+            @if (Model.UnsectionedProducts > 0)
+            {
+                <p class="small text-muted mt-3 mb-0">@Model.UnsectionedProducts product(s) have no section — they appear under “More” on your storefront. <a asp-action="Products" asp-route-section="0">Assign them</a>.</p>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel">
+            <h2 class="h5">Add a section</h2>
+            <form asp-action="AddSection" method="post" class="d-flex gap-2 mt-3">
+                <label class="visually-hidden" for="new-section">New section name</label>
+                <input id="new-section" name="Name" class="form-control" maxlength="60" required placeholder="e.g. Seasonal specials" />
+                <button type="submit" class="btn btn-ink">Add</button>
+            </form>
+        </div>
+        @if (Model.MissingSuggestions.Count > 0)
+        {
+            <div class="panel">
+                <h2 class="h5">Suggested for your business</h2>
+                <p class="small text-muted">Popular sections for @Ordella_deliverable2.Services.NicheCatalog.For(Model.Category).Title.ToLowerInvariant() shops.</p>
+                @foreach (var name in Model.MissingSuggestions)
+                {
+                    <form asp-action="AddSection" method="post" class="d-inline" data-no-loading>
+                        <input type="hidden" name="Name" value="@name" />
+                        <button type="submit" class="btn btn-sm btn-soft mb-2">＋ @name</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>

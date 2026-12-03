@@ -1,0 +1,89 @@
+@* Customer storefront layout. Keeps the seller's branding on every customer page
+   (shop, product, cart, checkout, orders, tracking). Only customer navigation: Shop, Cart, My orders.
+   No seller dashboard links, notifications or account registration are ever shown here. *@
+@using Ordella_deliverable2.Services
+@{
+    var store = (Storefront)ViewData["Store"]!;
+    var theme = NicheCatalog.For(store.Theme);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var ownerPreview = ViewData["OwnerPreview"] is true;
+    var accentStyle = store.Theme == StorefrontTheme.Classic && !string.IsNullOrEmpty(store.AccentColor) ? $"--s-accent:{store.AccentColor}" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t && t != store.Name ? t + " · " + store.Name : store.Name)</title>
+    <meta name="description" content="@(store.Tagline ?? store.Description ?? store.Name)" />
+    @if (!store.IsPublished) { <meta name="robots" content="noindex" /> }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/storefront.css" asp-append-version="true" />
+</head>
+<body class="storefront @theme.CssClass" style="@accentStyle">
+    <a class="skip-link" href="#main">Skip to content</a>
+    @if (ownerPreview)
+    {
+        <div class="preview-bar"><div class="container d-flex flex-wrap gap-2 justify-content-between">
+            <span>@(store.IsPublished ? "You are viewing your live storefront as customers see it." : "Preview — this shop is not published yet, so customers can't see it or order.")</span>
+            <a href="/Dashboard/MyShop">Back to seller dashboard</a>
+        </div></div>
+    }
+    <header class="store-header">
+        <div class="container inner">
+            <a class="store-brand" asp-controller="Storefront" asp-action="Index" asp-route-slug="@store.Slug" aria-label="@store.Name — shop home">
+                @if (!string.IsNullOrEmpty(store.LogoUrl))
+                {
+                    <img class="store-logo" src="@store.LogoUrl" alt="" />
+                }
+                else
+                {
+                    <span class="store-logo" aria-hidden="true">@store.Name[..1].ToUpperInvariant()</span>
+                }
+                <span class="store-name">@store.Name</span>
+            </a>
+            <nav class="store-nav" aria-label="Shop">
+                <a class="@(controller == "Storefront" ? "active" : "")" asp-controller="Storefront" asp-action="Index" asp-route-slug="@store.Slug"><span aria-hidden="true">◇</span><span class="lbl">Shop</span></a>
+                @await Component.InvokeAsync("CartSummary", new { store })
+                <a class="@(controller == "Order" && action != "Checkout" ? "active" : "")" asp-controller="Order" asp-action="History" asp-route-slug="@store.Slug"><span aria-hidden="true">☰</span><span class="lbl">My orders</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        @if (controller != "Storefront" || action != "Index")
+        {
+            <div class="container"><partial name="_Alerts" /></div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="store-footer">
+        <div class="container d-flex flex-wrap gap-3 justify-content-between">
+            <div>
+                <strong class="d-block" style="color:var(--s-ink)">@store.Name</strong>
+                @if (!string.IsNullOrWhiteSpace(store.ContactEmail))
+                {
+                    <a href="mailto:@store.ContactEmail">@store.ContactEmail</a>
+                }
+            </div>
+            <div class="d-flex gap-3 flex-wrap align-items-start">
+                <a asp-controller="Storefront" asp-action="Index" asp-route-slug="@store.Slug">Shop</a>
+                <a asp-controller="Cart" asp-action="Index" asp-route-slug="@store.Slug">Cart</a>
+                <a asp-controller="Order" asp-action="History" asp-route-slug="@store.Slug">My orders</a>
+                <span>Storefront powered by Ordella</span>
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-area" aria-live="polite"></div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

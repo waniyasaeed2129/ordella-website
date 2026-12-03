@@ -1,0 +1,27 @@
+@* Reusable image upload field with live preview. Uses a real <input type="file"> (IFormFile on the server). *@
+@model ImageUploadField
+<div class="mb-3">
+    <label class="form-label" for="@Model.Name">@Model.Label</label>
+    <div class="upload @(Model.Wide ? "upload--wide" : "")">
+        <input type="file" id="@Model.Name" name="@Model.Name" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+               data-max-bytes="@Model.MaxBytes" aria-describedby="@(Model.Name)-hint" />
+        <div class="upload-body">
+            <div class="upload-preview @(string.IsNullOrEmpty(Model.CurrentUrl) ? "" : "has-image")"
+                 style="@(string.IsNullOrEmpty(Model.CurrentUrl) ? "" : $"background-image:url('{Model.CurrentUrl}')")" aria-hidden="true">＋</div>
+            <div>
+                <div class="upload-title">@(string.IsNullOrEmpty(Model.CurrentUrl) ? "Choose an image" : "Replace image")</div>
+                <div class="upload-hint" id="@(Model.Name)-hint">Click or drop a JPG, PNG or WebP file · up to @(Model.MaxBytes / 1048576) MB@(Model.Hint is null ? "" : " · " + Model.Hint)</div>
+                <div class="upload-name" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+    <div class="text-danger upload-error" aria-live="polite"></div>
+    @Html.ValidationMessage(Model.Name, new { @class = "text-danger" })
+    @if (!string.IsNullOrEmpty(Model.CurrentUrl) && Model.RemoveName is not null)
+    {
+        <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" name="@Model.RemoveName" value="true" id="@Model.RemoveName" />
+            <label class="form-check-label small" for="@Model.RemoveName">Remove the current image</label>
+        </div>
+    }
+</div>

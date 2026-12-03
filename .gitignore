@@ -4,3 +4,6 @@
 *.user
 *.suo
 *.log
+
+# Seller-uploaded images (runtime data)
+wwwroot/uploads/
