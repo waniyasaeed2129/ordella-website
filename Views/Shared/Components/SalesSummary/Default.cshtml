@@ -1,0 +1,28 @@
+@model SalesSummary
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+<div class="row g-3" id="sales-summary">
+    <div class="col-6 col-xl-3"><div class="kpi kpi-accent"><small>Revenue</small><div class="value">Rs. @Model.Revenue.ToString("N0")</div><div class="hint">All orders except cancelled</div></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi"><small>Total orders</small><div class="value" data-kpi="total">@Model.TotalOrders</div><div class="hint">@Model.CancelledOrders cancelled</div></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi"><small>Pending</small><div class="value" data-kpi="pending">@Model.PendingOrders</div><div class="hint">@Model.NewOrders new · not yet delivered</div></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi"><small>Delivered / completed</small><div class="value" data-kpi="fulfilled">@Model.FulfilledOrders</div><div class="hint">Fulfilled orders</div></div></div>
+</div>
+<div class="panel mt-3">
+    <div class="panel-title"><h2>Top products</h2><small class="text-muted">Cached · updated @Clock.ToLocal(Model.GeneratedAt).ToString("h:mm:ss tt")</small></div>
+    @if (Model.TopProducts.Count == 0)
+    {
+        <p class="text-muted mb-0">Your best sellers will appear here after your first orders.</p>
+    }
+    else
+    {
+        var max = Model.TopProducts.Max(t => t.Quantity);
+        foreach (var t in Model.TopProducts)
+        {
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small fw-semibold"><span>@t.Name</span><span>@t.Quantity sold</span></div>
+                <div class="progress" style="height:8px" role="progressbar" aria-label="@t.Name" aria-valuenow="@t.Quantity" aria-valuemin="0" aria-valuemax="@max">
+                    <div class="progress-bar" style="width:@(t.Quantity * 100 / max)%;background:var(--gold)"></div>
+                </div>
+            </div>
+        }
+    }
+</div>

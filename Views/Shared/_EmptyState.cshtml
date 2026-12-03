@@ -1,0 +1,10 @@
+@model EmptyStateModel
+<div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">@Model.Icon</div>
+    <h3>@Model.Title</h3>
+    <p>@Model.Text</p>
+    @if (Model.ActionUrl is not null)
+    {
+        <a class="btn btn-ink" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

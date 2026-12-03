@@ -1,0 +1,5 @@
+@model int
+<a class="icon-btn" asp-controller="Dashboard" asp-action="Notifications" aria-label="Notifications: @Model new order@(Model == 1 ? "" : "s")">
+    <span aria-hidden="true">🔔</span>
+    <span class="badge-dot @(Model == 0 ? "d-none" : "")" data-new-order-count>@Model</span>
+</a>

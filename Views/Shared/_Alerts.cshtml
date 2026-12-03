@@ -1,0 +1,19 @@
+@* Success / error / info messages set with TempData by controllers. *@
+@{
+    var messages = new[] {
+        (Key: "Success", Css: "flash-success", Icon: "✓", Role: "status"),
+        (Key: "Error", Css: "flash-error", Icon: "!", Role: "alert"),
+        (Key: "Info", Css: "flash-info", Icon: "i", Role: "status")
+    };
+}
+@foreach (var m in messages)
+{
+    if (TempData[m.Key] is string text && !string.IsNullOrWhiteSpace(text))
+    {
+        <div class="flash @m.Css my-3" role="@m.Role" @(m.Key == "Success" ? "data-autohide" : "")>
+            <span class="flash-icon" aria-hidden="true">@m.Icon</span>
+            <div>@text</div>
+            <button type="button" class="btn-close" aria-label="Dismiss" onclick="this.parentElement.hidden=true"></button>
+        </div>
+    }
+}

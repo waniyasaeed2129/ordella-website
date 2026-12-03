@@ -1,0 +1,9 @@
+@model StoreProduct
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" />
+}
+else
+{
+    <div class="img-fallback w-100 h-100" role="img" aria-label="@Model.Name">@Model.Name[..1].ToUpperInvariant()</div>
+}

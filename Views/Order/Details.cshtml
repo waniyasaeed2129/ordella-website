@@ -1,0 +1,96 @@
+@model GuestOrderViewModel
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+@{
+    var s = (Storefront)ViewData["Store"]!;
+    var o = Model.Order;
+    ViewData["Title"] = Model.JustPlaced ? "Order confirmed" : $"Order #{o.OrderNumber}";
+}
+<div class="container store-page" style="max-width:960px">
+    <nav class="store-crumbs" aria-label="Breadcrumb"><a href="/shop/@s.Slug">@s.Name</a><span aria-hidden="true"> / </span><a href="/shop/@s.Slug/orders">My orders</a><span aria-hidden="true"> / </span><span aria-current="page">#@o.OrderNumber</span></nav>
+
+    @if (Model.JustPlaced)
+    {
+        <div class="order-hero">
+            <div class="mark" aria-hidden="true">✓</div>
+            <h1>Thank you, @o.CustomerName.Split(' ')[0]!</h1>
+            <p class="text-muted mb-0">Your order with <strong>@s.Name</strong> has been received. The seller will contact you to confirm delivery.</p>
+        </div>
+    }
+    else
+    {
+        <h1 class="mb-1">Order #@o.OrderNumber</h1>
+        <p class="text-muted">Placed with @s.Name on @Clock.ToLocal(o.CreatedAt).ToString("dddd, d MMMM yyyy 'at' h:mm tt")</p>
+    }
+
+    <div class="store-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center mb-4">
+            <div><span class="small text-muted d-block">Order reference</span><strong class="fs-4" data-order-number>#@o.OrderNumber</strong></div>
+            <div class="text-end"><span class="small text-muted d-block">Current status</span><span id="order-status"><partial name="_StatusBadge" model="o.Status" /></span></div>
+        </div>
+        <div id="timeline"><partial name="_OrderTimeline" model="o" /></div>
+        <p class="small text-muted mt-3 mb-0" id="live-note">This page updates live when @s.Name changes your order status.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="store-card h-100">
+                <h2 class="h5">Order summary</h2>
+                @foreach (var i in o.Items)
+                {
+                    <div class="summary-row"><span>@i.ProductName × @i.Quantity</span><span>Rs. @((i.UnitPrice * i.Quantity).ToString("N0"))</span></div>
+                }
+                <div class="summary-row summary-total"><span>Total</span><span>Rs. @o.Total.ToString("N0")</span></div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="store-card h-100">
+                <h2 class="h5">Delivery details</h2>
+                <dl class="mb-0 small">
+                    <dt class="text-muted fw-normal">Name</dt><dd>@o.CustomerName</dd>
+                    <dt class="text-muted fw-normal">Phone</dt><dd>@o.CustomerPhone</dd>
+                    <dt class="text-muted fw-normal">Email</dt><dd>@o.CustomerEmail</dd>
+                    <dt class="text-muted fw-normal">Address</dt><dd>@(o.DeliveryAddress ?? "—")</dd>
+                    @if (!string.IsNullOrWhiteSpace(o.Notes)) { <dt class="text-muted fw-normal">Notes</dt><dd>@o.Notes</dd> }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="store-card mt-4">
+        <h2 class="h5">Track your order from anywhere</h2>
+        <p class="small text-muted">This order is saved in “My orders” on this device. To open it on another phone or computer, use your private tracking link. Anyone with this link can see the order status, so keep it to yourself.</p>
+        <div class="track-link"><input id="tracking-url" value="@Model.TrackingUrl" readonly aria-label="Private tracking link" /><button type="button" class="btn btn-sm btn-store" data-copy="#tracking-url">Copy link</button></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+        <a class="btn btn-store" href="/shop/@s.Slug/track/@Model.Token" rel="noreferrer">Track your order</a>
+        <a class="btn btn-store-ghost" href="/shop/@s.Slug/orders">My order history</a>
+        <a class="btn btn-store-ghost" href="/shop/@s.Slug">Continue shopping</a>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script src="~/js/ordella-notifications.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const steps = @Json.Serialize(OrderStatus.Timeline);
+            const badgeClass = s => ({ 'Received': 'status-received', 'Delivered': 'status-delivered', 'Completed': 'status-completed', 'Cancelled': 'status-cancelled' })[s] || 'status-progress';
+            ordellaNotifications.trackOrder(@Json.Serialize(Model.Token), msg => {
+                const holder = document.getElementById('order-status');
+                holder.innerHTML = '';
+                const b = document.createElement('span');
+                b.className = 'status ' + badgeClass(msg.status); b.textContent = msg.status; b.setAttribute('data-status-badge', '');
+                holder.appendChild(b);
+                const tl = document.querySelector('[data-timeline]');
+                if (msg.status === 'Cancelled' || !tl) { location.reload(); return; }
+                const idx = steps.indexOf(msg.status);
+                tl.querySelectorAll('li').forEach((li, i) => {
+                    li.classList.toggle('done', i <= idx);
+                    li.classList.toggle('current', i === idx);
+                    if (i === idx) { li.setAttribute('aria-current', 'step'); li.querySelector('[data-step-time]').textContent = msg.changedAt; }
+                    else li.removeAttribute('aria-current');
+                });
+            });
+        })();
+    </script>
+}

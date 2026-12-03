@@ -1,0 +1,6 @@
+@{ ViewData["Title"] = "Access denied"; }
+<section class="section">
+    <div class="container container-narrow">
+        <partial name="_EmptyState" model='new EmptyStateModel("🔒", "This page is for sellers only", "You don’t have permission to open this page. If you are a seller, sign in with your seller account.", Url.Action("Login", "Account"), "Seller sign in")' />
+    </div>
+</section>

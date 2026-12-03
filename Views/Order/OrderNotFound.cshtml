@@ -1,0 +1,15 @@
+@{
+    var s = (Storefront)ViewData["Store"]!;
+    ViewData["Title"] = "Order not found";
+    Context.Response.StatusCode = 404;
+}
+<div class="container store-page" style="max-width:640px">
+    <div class="store-empty">
+        <h1 class="h3">We couldn’t open that order</h1>
+        <p class="text-muted">Orders can only be opened on the device they were placed on, or with the private tracking link from the confirmation page. The link may also have expired.</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a class="btn btn-store" href="/shop/@s.Slug/orders">My orders</a>
+            <a class="btn btn-store-ghost" href="/shop/@s.Slug">Back to @s.Name</a>
+        </div>
+    </div>
+</div>

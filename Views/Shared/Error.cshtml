@@ -1,0 +1,10 @@
+@{
+    int? code = ViewBag.StatusCode as int?;
+    var notFound = code == 404;
+    ViewData["Title"] = notFound ? "Page not found" : "Something went wrong";
+}
+<section class="section">
+    <div class="container container-narrow">
+        <partial name="_EmptyState" model='new EmptyStateModel(notFound ? "?" : "!", notFound ? "We couldn’t find that page" : "Something went wrong", notFound ? "The link may be mistyped, or the page may have moved." : "Please try again in a moment. If the problem continues, contact the site administrator.", Url.Action("Index", "Home"), "Back to Ordella")' />
+    </div>
+</section>

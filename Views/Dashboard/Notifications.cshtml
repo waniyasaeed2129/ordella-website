@@ -1,0 +1,37 @@
+@model List<NotificationItem>
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+@{ ViewData["Title"] = "Notifications"; }
+<div class="page-head">
+    <div><span class="eyebrow">Activity</span><h1>Notifications</h1><p>New orders and status changes for your shop. New orders also pop up live while you're signed in.</p></div>
+</div>
+<div id="live-orders-banner" class="flash flash-info mb-3 d-none" role="status"><span class="flash-icon">i</span><div>A new order just arrived. <a href="">Refresh</a> to see it.</div></div>
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateModel("🔔", "You’re all caught up", "Notifications about new orders and status changes will appear here.")' />
+}
+else
+{
+    <div class="panel p-0">
+        <ul class="list-unstyled mb-0">
+            @foreach (var n in Model)
+            {
+                <li class="d-flex gap-3 align-items-start p-3 border-bottom">
+                    <span class="feature-icon flex-shrink-0 mb-0" style="width:40px;height:40px;font-size:1rem;@(n.IsNewOrder ? "" : "background:var(--sand)")" aria-hidden="true">@(n.IsNewOrder ? "✉" : "↻")</span>
+                    <div class="flex-grow-1">
+                        @if (n.IsNewOrder)
+                        {
+                            <div><strong>New order #@n.OrderNumber</strong> from @n.CustomerName · Rs. @n.Total.ToString("N0")</div>
+                        }
+                        else
+                        {
+                            <div>Order <strong>#@n.OrderNumber</strong> marked <strong>@n.Status</strong></div>
+                        }
+                        <small class="text-muted">@Clock.ToLocal(n.ChangedAt).ToString("dd MMM yyyy, h:mm tt") · now <partial name="_StatusBadge" model="n.CurrentStatus" /></small>
+                    </div>
+                    <a class="btn btn-sm btn-soft" asp-action="OrderDetails" asp-route-id="@n.OrderId">Open</a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+@section Scripts { <script>document.addEventListener('ordella:orderPlaced', () => document.getElementById('live-orders-banner').classList.remove('d-none'));</script> }

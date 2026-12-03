@@ -1,0 +1,16 @@
+const { chromium } = require('playwright');
+const B='http://127.0.0.1:5102'; let fails=0; const check=(n,ok,d='')=>{console.log((ok?'PASS':'FAIL')+'  '+n+(d?'  — '+d:'')); if(!ok) fails++;};
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+await p.goto(B+'/Account/Login');await p.fill('#Email','sara@bakes.test');await p.fill('#Password','Passw0rdA');await p.click('button[type=submit]');await p.waitForLoadState();
+const counts=async()=>p.$$eval('a.cal-day:not(.out)',els=>Object.fromEntries(els.filter(e=>e.querySelector('[data-day-count]')).map(e=>[new URL(e.href).searchParams.get('date'),e.querySelector('[data-day-count]').textContent.trim()])));
+await p.goto(B+'/Dashboard/Calendar?year=2026&month=12'); let c=await counts();
+check('20:00 UTC on 30 Nov is counted on 1 Dec (Asia/Karachi, UTC+5)', c['2026-12-01']==='1', JSON.stringify(c));
+await p.goto(B+'/Dashboard/Calendar?year=2026&month=11'); c=await counts();
+check('18:30 UTC on 30 Nov stays on 30 Nov (23:30 local)', c['2026-11-30']==='1', JSON.stringify(c));
+check("Other shop's order on the same date not counted", !Object.values(c).some(v=>v==='2'));
+await p.goto(B+'/Dashboard/Calendar?year=2025&month=6'); c=await counts();
+check('Historical month (June 2025) still accessible with its order', c['2025-06-15']==='1', JSON.stringify(c));
+await p.goto(B+'/Dashboard/Calendar?date=2025-06-15');
+check('Selecting the historical day lists the order', (await p.content()).includes('Old Customer'));
+const r=await p.goto(B+'/Dashboard/Calendar?year=99999&month=13'); check('Invalid month input handled (no 500)', r.status()<500, String(r.status()));
+await b.close(); process.exit(fails?1:0);})();

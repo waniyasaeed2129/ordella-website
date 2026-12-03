@@ -1,0 +1,167 @@
+@model IReadOnlyList<ShowcaseShop>
+@using Ordella_deliverable2.Services
+@{
+    ViewData["Title"] = null;
+    var createUrl = Url.Action("Register", "Account");
+}
+
+@* ---------- 1. Hero ---------- *@
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-reveal>
+                <span class="eyebrow">Storefronts for independent sellers</span>
+                <h1 class="mt-3">A little shop.<br /><em>A big idea.</em></h1>
+                <p class="lead mt-4">Give your home kitchen, studio or label its own beautiful online shop. Share one link, take orders without customer sign-ups, and follow every order from “received” to “delivered”.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-ink btn-lg" href="@createUrl">Create your shop</a>
+                    <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
+                </div>
+                <div class="hero-badges">
+                    <span>Your own store link</span><span>Guest checkout</span><span>Live order alerts</span>
+                </div>
+            </div>
+            <div class="col-lg-6" data-reveal>
+                <div class="hero-visual">
+                    <img src="~/images/hero-shop.svg" alt="Illustration of a small independent storefront with an awning and a display window" width="560" height="480" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ---------- About ---------- *@
+<section id="about" class="section pb-0">
+    <div class="container container-narrow text-center" data-reveal>
+        <span class="eyebrow">Why Ordella</span>
+        <p class="font-serif mt-3" style="font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.35">Orders that arrive as scattered messages are easy to lose. Ordella gives every independent seller a separate storefront of their own — not a crowded marketplace — and one calm place to manage what happens next.</p>
+    </div>
+</section>
+
+@* ---------- 2. How it works ---------- *@
+<section id="how" class="section">
+    <div class="container">
+        <div class="section-head" data-reveal>
+            <span class="eyebrow">How it works</span>
+            <h2 class="mt-2">Three steps to your first order.</h2>
+            <p>No website skills needed. Your shop is ready in minutes.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" data-reveal>
+                <article class="step-card"><img src="~/images/step-create.svg" alt="" loading="lazy" />
+                    <div class="body"><span class="step-num">Step one</span><h3>Create your shop</h3><p>Pick your business type and get a storefront template made for it. Add your name, logo and banner.</p></div></article>
+            </div>
+            <div class="col-md-4" data-reveal>
+                <article class="step-card"><img src="~/images/step-products.svg" alt="" loading="lazy" />
+                    <div class="body"><span class="step-num">Step two</span><h3>Add your products</h3><p>Upload photos, set prices and organise everything into sections like “Cupcakes” or “Shoes”.</p></div></article>
+            </div>
+            <div class="col-md-4" data-reveal>
+                <article class="step-card"><img src="~/images/step-share.svg" alt="" loading="lazy" />
+                    <div class="body"><span class="step-num">Step three</span><h3>Share your link</h3><p>Send your store link anywhere. Customers browse, add to cart and order — no account needed.</p></div></article>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ---------- 3. Features ---------- *@
+<section id="features" class="section section-alt">
+    <div class="container">
+        <div class="section-head" data-reveal>
+            <span class="eyebrow">Features</span>
+            <h2 class="mt-2">Everything a small shop needs.</h2>
+            <p>Thoughtfully simple tools for selling, and nothing you don't need.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-8" data-reveal>
+                <div class="feature-tile feature-wide">
+                    <div class="feature-icon" aria-hidden="true">⌂</div>
+                    <h3>Your own storefront</h3>
+                    <p>Every seller gets a separate shop at their own address, with a template designed for their craft — warm patisserie, artist's atelier, fashion editorial or a clean classic look.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-reveal>
+                <div class="feature-tile"><div class="feature-icon" aria-hidden="true">🛍</div><h3>Easy guest checkout</h3><p>Customers order with just their name, phone and address, and can come back to track their orders any time.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-reveal>
+                <div class="feature-tile"><div class="feature-icon" aria-hidden="true">🔔</div><h3>Live order notifications</h3><p>New orders appear instantly on your dashboard, and customers see status changes the moment you make them.</p></div>
+            </div>
+            <div class="col-md-6 col-lg-4" data-reveal>
+                <div class="feature-tile"><div class="feature-icon" aria-hidden="true">▤</div><h3>Orders &amp; calendar</h3><p>Move orders from received to delivered, and browse every past order on a monthly calendar.</p></div>
+            </div>
+            <div class="col-md-12 col-lg-4" data-reveal>
+                <div class="feature-tile"><div class="feature-icon" aria-hidden="true">▦</div><h3>Photos &amp; products</h3><p>Upload product photos straight from your computer and organise them into sections you control.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ---------- 4. Storefront showcase ---------- *@
+<section id="showcase" class="section">
+    <div class="container">
+        @if (Model.Count > 0)
+        {
+            <div class="section-head" data-reveal>
+                <span class="eyebrow">Live on Ordella</span>
+                <h2 class="mt-2">Shops published on Ordella.</h2>
+                <p>Real storefronts created by sellers on this Ordella installation.</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var s in Model)
+                {
+                    var cover = s.BannerUrl ?? s.CoverImage;
+                    <div class="col-sm-6 col-lg-4" data-reveal>
+                        <a class="showcase-card" href="/shop/@s.Slug">
+                            <div class="showcase-cover" style="@(cover is null ? "" : $"background-image:url('{cover}')")">@(cover is null ? s.Name[..1] : "")</div>
+                            <div class="body">
+                                <small class="eyebrow">@NicheCatalog.For(s.Category).Title</small>
+                                <h3>@s.Name</h3>
+                                <p class="text-muted mb-0 small">@(s.Tagline ?? $"{s.ProductCount} product{(s.ProductCount == 1 ? "" : "s")}")</p>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="section-head" data-reveal>
+                <span class="eyebrow">Storefront templates</span>
+                <h2 class="mt-2">A look made for what you sell.</h2>
+                <p>Published Ordella shops will appear here. Until then, these are the four storefront templates sellers can choose from.</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var n in NicheCatalog.Niches)
+                {
+                    var theme = NicheCatalog.For(n.DefaultTheme);
+                    <div class="col-sm-6 col-lg-3" data-reveal>
+                        <div class="template-card">
+                            <img src="@n.Image" alt="" loading="lazy" />
+                            <div class="body">
+                                <span class="label-example">Example layout</span>
+                                <h3 class="h5 mt-2 mb-1 font-serif">@theme.Name</h3>
+                                <p class="small text-muted mb-0">For @n.Title.ToLowerInvariant(). @theme.Description</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@* ---------- 5. Final CTA ---------- *@
+<section class="section pt-0">
+    <div class="container">
+        <div class="cta-band" data-reveal>
+            <div class="row align-items-center g-4 position-relative" style="z-index:1">
+                <div class="col-lg-8">
+                    <h2>Your shop could be live today.</h2>
+                    <p class="mb-0 fs-5">Create your storefront, add a few products and share your link — it's free to get started.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a class="btn btn-gold btn-lg" href="@createUrl">Create your shop</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

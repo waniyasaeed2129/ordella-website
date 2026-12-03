@@ -1,0 +1,25 @@
+@* Status timeline used by the seller order page and the customer tracking page. *@
+@model CustomerOrder
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+@{
+    var reachedAt = Model.StatusEvents.GroupBy(e => e.Status).ToDictionary(g => g.Key, g => g.Max(e => e.ChangedAt));
+    var currentIndex = Array.IndexOf(OrderStatus.Timeline, Model.Status);
+}
+@if (Model.Status == OrderStatus.Cancelled)
+{
+    <div class="flash flash-error" role="status"><span class="flash-icon">!</span><div>This order was cancelled@(reachedAt.TryGetValue(OrderStatus.Cancelled, out var c) ? " on " + Clock.ToLocal(c).ToString("dd MMM yyyy, h:mm tt") : "").</div></div>
+}
+else
+{
+    <ol class="timeline" aria-label="Order progress" data-timeline>
+        @for (var i = 0; i < OrderStatus.Timeline.Length; i++)
+        {
+            var s = OrderStatus.Timeline[i];
+            var done = i <= currentIndex;
+            <li class="@(done ? "done" : "") @(i == currentIndex ? "current" : "")" data-step="@s" @(i == currentIndex ? "aria-current=step" : "")>
+                @s
+                <small data-step-time>@(reachedAt.TryGetValue(s, out var at) && done ? Clock.ToLocal(at).ToString("dd MMM, h:mm tt") : "")</small>
+            </li>
+        }
+    </ol>
+}

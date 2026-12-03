@@ -1,0 +1,63 @@
+@* Template: Classic (Other) — neutral banner strip with an overlapping square logo, filter chips,
+   ruled section headings and a 4-column card grid. Accent colour is configurable in Shop Settings. *@
+@model StorefrontPageViewModel
+@{
+    var s = Model.Store;
+    string Short(string? t, int n) => string.IsNullOrEmpty(t) ? "" : t.Length <= n ? t : t[..n].TrimEnd() + "…";
+}
+<div class="container">
+    <div class="classic-banner" style="@(s.BannerUrl is null ? "" : $"background-image:url('{s.BannerUrl}')")" role="img" aria-label="@s.Name banner"></div>
+    <div class="classic-head">
+        <div class="logo-xl" style="@(s.LogoUrl is null ? "" : $"background-image:url('{s.LogoUrl}')")" aria-hidden="true">@(s.LogoUrl is null ? s.Name[..1] : "")</div>
+        <div class="pb-1">
+            <h1>@s.Name</h1>
+            @if (!string.IsNullOrWhiteSpace(s.Tagline)) { <p class="text-muted mb-0">@s.Tagline</p> }
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(s.Description)) { <p class="mt-4 mb-0" style="max-width:720px">@s.Description</p> }
+
+    <div id="products">
+        <partial name="~/Views/Storefront/_StoreMessages.cshtml" />
+        @if (s.Sections.Count > 0)
+        {
+            <nav class="classic-pills" aria-label="Sections">
+                <a class="@(Model.ActiveSectionId is null ? "active" : "")" href="/shop/@s.Slug#products">All products</a>
+                @foreach (var sec in s.Sections)
+                {
+                    <a class="@(Model.ActiveSectionId == sec.Id ? "active" : "")" href="/shop/@s.Slug?section=@sec.Id#products">@sec.Name <span class="opacity-75">@sec.Products.Count</span></a>
+                }
+            </nav>
+        }
+        @if (s.ProductCount == 0)
+        {
+            <div class="store-empty my-5"><h2 class="h4">No products yet</h2><p class="text-muted mb-0">This shop hasn't added any available products. Please check back soon.</p></div>
+        }
+        @foreach (var group in Model.Groups("More", "Products"))
+        {
+            <section class="section-anchor" aria-label="@group.Name">
+                <h2 class="classic-section-title">@group.Name</h2>
+                <div class="row g-3">
+                    @foreach (var p in group.Products)
+                    {
+                        <div class="col-6 col-md-4 col-xl-3">
+                            <article class="classic-card product-tile">
+                                <a class="product-media d-block" href="/shop/@s.Slug/product/@p.Id" aria-label="@p.Name details"><partial name="~/Views/Storefront/_ProductImage.cshtml" model="p" /></a>
+                                <div class="body">
+                                    <h3><a href="/shop/@s.Slug/product/@p.Id">@p.Name</a></h3>
+                                    <p>@Short(p.Description, 80)</p>
+                                    <div class="d-flex justify-content-between align-items-center mt-auto gap-2">
+                                        <span class="price">Rs. @p.Price.ToString("N0")</span>
+                                        <form asp-controller="Cart" asp-action="Add" asp-route-slug="@s.Slug" method="post" data-no-loading>
+                                            <input type="hidden" name="productId" value="@p.Id" />
+                                            <button type="submit" class="btn btn-sm btn-store" aria-label="Add @p.Name to cart">Add</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

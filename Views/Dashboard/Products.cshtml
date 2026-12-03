@@ -1,0 +1,64 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Products";
+    var sections = (List<ShopSection>)ViewBag.Sections;
+    int? active = ViewBag.ActiveSection;
+}
+<div class="page-head">
+    <div><span class="eyebrow">Catalogue</span><h1>Products</h1><p>Add photos, set prices and choose which section each product appears in.</p></div>
+    <a class="btn btn-ink" asp-action="AddProduct" asp-route-section="@(active > 0 ? active : null)">＋ Add product</a>
+</div>
+
+<nav class="filter-pills" aria-label="Filter by section">
+    <a class="@(active is null ? "active" : "")" asp-action="Products">All</a>
+    @foreach (var s in sections)
+    {
+        <a class="@(active == s.Id ? "active" : "")" asp-action="Products" asp-route-section="@s.Id">@s.Name@(s.IsVisible ? "" : " (hidden)")</a>
+    }
+    <a class="@(active == 0 ? "active" : "")" asp-action="Products" asp-route-section="0">No section</a>
+    <a class="ms-auto" asp-action="Sections" style="border-style:dashed">Manage sections</a>
+</nav>
+
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='new EmptyStateModel("▦", active is null ? "Add your first product" : "Nothing in this section yet", "Products with a good photo, a clear name and a price sell best.", Url.Action("AddProduct", new { section = active > 0 ? active : null }), "Add product")' />
+}
+else
+{
+    <div class="panel p-0">
+        <div class="table-responsive">
+            <table class="table-clean">
+                <thead><tr><th class="ps-4">Product</th><th>Section</th><th>Price</th><th>Availability</th><th class="text-end pe-4">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrEmpty(p.ImageUrl)) { <img class="thumb" src="@p.ImageUrl" alt="" loading="lazy" /> }
+                                else { <span class="thumb" aria-hidden="true">@p.Name[..1]</span> }
+                                <div class="min-w-0"><strong>@p.Name</strong><div class="small text-muted text-truncate" style="max-width:320px">@p.Description</div></div>
+                            </div>
+                        </td>
+                        <td>@(p.Section?.Name ?? "—")@if (p.Section is { IsVisible: false }) { <span class="small text-muted"> (hidden)</span> }</td>
+                        <td class="fw-semibold">Rs. @p.Price.ToString("N0")</td>
+                        <td>
+                            <form asp-action="ToggleAvailability" asp-route-id="@p.Id" method="post" data-no-loading>
+                                <button type="submit" class="status @(p.IsAvailable ? "status-delivered" : "status-cancelled") border-0" title="Click to @(p.IsAvailable ? "hide" : "make available")">@(p.IsAvailable ? "Available" : "Hidden")</button>
+                            </form>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-2">
+                                <a class="btn btn-sm btn-soft" asp-action="EditProduct" asp-route-id="@p.Id">Edit</a>
+                                <form asp-action="DeleteProduct" asp-route-id="@p.Id" method="post" data-confirm="Delete “@p.Name”? Products that already have orders are hidden instead, to keep order history.">
+                                    <button type="submit" class="btn btn-sm btn-danger-soft">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

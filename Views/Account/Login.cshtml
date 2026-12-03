@@ -1,0 +1,33 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Seller sign in"; ViewData["HideFlash"] = true; }
+<div class="auth-shell">
+    <div class="auth-aside"><div class="quote"><span class="eyebrow" style="color:#d9bd8c">Welcome back</span><h2 class="mt-2">Your shop is right where you left it.</h2><p>Check new orders, update their status and keep your storefront fresh.</p></div></div>
+    <div class="auth-main">
+        <div class="auth-card">
+            <span class="eyebrow">Seller sign in</span>
+            <h1 class="mt-2">Sign in</h1>
+            <p class="text-muted">Shopping at an Ordella store? You don't need an account — just open the shop's link.</p>
+            <partial name="_Alerts" />
+            <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn btn-ink btn-lg w-100" data-loading-text="Signing in…">Sign in</button>
+            </form>
+            <p class="text-center mt-4 mb-0">New to Ordella? <a asp-action="Register">Create your shop</a></p>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

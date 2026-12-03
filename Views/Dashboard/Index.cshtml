@@ -1,0 +1,82 @@
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+@{
+    ViewData["Title"] = "Dashboard";
+    var shop = (Shop)ViewBag.Shop;
+    var recent = (List<CustomerOrder>)ViewBag.RecentOrders;
+    int productCount = ViewBag.ProductCount, sectionCount = ViewBag.SectionCount;
+    var name = User.FindFirst("full_name")?.Value?.Split(' ')[0];
+    var hour = Clock.LocalNow.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var storeUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/shop/{shop.Slug}";
+    var setupDone = new[] { true, shop.BannerUrl is not null || shop.LogoUrl is not null, sectionCount > 0, productCount > 0, shop.IsPublished };
+}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">@Clock.LocalNow.ToString("dddd, d MMMM")</span>
+        <h1>@greeting@(name is null ? "" : ", " + name).</h1>
+        <p>Here's how <strong>@shop.Name</strong> is doing.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-ghost" asp-action="AddProduct">Add product</a>
+        <a class="btn btn-ink" asp-action="Orders" asp-route-status="pending">View pending orders</a>
+    </div>
+</div>
+
+@await Component.InvokeAsync("SalesSummary", new { shopId = shop.Id })
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <div class="panel h-100">
+            <div class="panel-title"><h2>Recent orders</h2><a asp-action="Orders" class="small fw-semibold">All orders →</a></div>
+            <div id="live-orders-banner" class="flash flash-info mb-3 d-none" role="status"><span class="flash-icon">i</span><div>A new order just arrived. <a href="">Refresh</a> to see it.</div></div>
+            @if (recent.Count == 0)
+            {
+                <partial name="_EmptyState" model='new EmptyStateModel("✉", "No orders yet", shop.IsPublished ? "Share your store link — new orders will appear here instantly." : "Publish your shop and share your link to start receiving orders.", Url.Action("MyShop"), "Go to My Shop")' />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table-clean">
+                        <thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Total</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var o in recent)
+                        {
+                            <tr>
+                                <td><a class="fw-semibold" asp-action="OrderDetails" asp-route-id="@o.Id">#@o.OrderNumber</a><div class="small text-muted">@o.Items.Sum(i => i.Quantity) item(s)</div></td>
+                                <td>@o.CustomerName</td>
+                                <td class="small">@Clock.ToLocal(o.CreatedAt).ToString("dd MMM, h:mm tt")</td>
+                                <td class="fw-semibold">Rs. @o.Total.ToString("N0")</td>
+                                <td><partial name="_StatusBadge" model="o.Status" /></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel">
+            <div class="panel-title"><h2>Your store link</h2><span class="status @(shop.IsPublished ? "status-delivered" : "status-received")">@(shop.IsPublished ? "Live" : "Draft")</span></div>
+            <div class="store-link-box mb-3"><code id="store-url">@storeUrl</code><button type="button" class="btn btn-sm btn-soft" data-copy="#store-url">Copy</button></div>
+            <form asp-action="TogglePublish" method="post" data-confirm="@(shop.IsPublished ? "Unpublish your shop? Customers will no longer be able to see it or order." : "")">
+                <input type="hidden" name="returnUrl" value="/Dashboard" />
+                <button type="submit" class="btn w-100 @(shop.IsPublished ? "btn-ghost" : "btn-gold")">@(shop.IsPublished ? "Unpublish shop" : "Publish shop")</button>
+            </form>
+        </div>
+        @if (setupDone.Any(d => !d))
+        {
+            <div class="panel">
+                <div class="panel-title"><h2>Finish setting up</h2><small class="text-muted">@setupDone.Count(d => d)/5</small></div>
+                <ul class="checklist">
+                    <li class="done"><span class="tick">✓</span><span class="txt">Create your shop</span></li>
+                    <li class="@(setupDone[1] ? "done" : "")"><span class="tick">@(setupDone[1] ? "✓" : "")</span><a class="txt" asp-action="Settings">Upload a logo or banner</a></li>
+                    <li class="@(setupDone[2] ? "done" : "")"><span class="tick">@(setupDone[2] ? "✓" : "")</span><a class="txt" asp-action="Sections">Organise sections</a></li>
+                    <li class="@(setupDone[3] ? "done" : "")"><span class="tick">@(setupDone[3] ? "✓" : "")</span><a class="txt" asp-action="AddProduct">Add your first product</a></li>
+                    <li class="@(setupDone[4] ? "done" : "")"><span class="tick">@(setupDone[4] ? "✓" : "")</span><a class="txt" asp-action="MyShop">Publish your shop</a></li>
+                </ul>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts { <script>document.addEventListener('ordella:orderPlaced', () => document.getElementById('live-orders-banner').classList.remove('d-none'));</script> }

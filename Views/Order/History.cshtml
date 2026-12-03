@@ -1,0 +1,37 @@
+@model IReadOnlyList<Ordella_deliverable2.Services.GuestOrder>
+@inject Ordella_deliverable2.Services.IStoreClock Clock
+@{
+    var s = (Storefront)ViewData["Store"]!;
+    ViewData["Title"] = "My orders";
+}
+<div class="container store-page" style="max-width:900px">
+    <nav class="store-crumbs" aria-label="Breadcrumb"><a href="/shop/@s.Slug">@s.Name</a><span aria-hidden="true"> / </span><span aria-current="page">My orders</span></nav>
+    <h1>My orders</h1>
+    <p class="text-muted mb-4">Orders you've placed with @s.Name on this device. Use the private tracking link from an order to open it on another device.</p>
+    @if (Model.Count == 0)
+    {
+        <div class="store-empty">
+            <h2 class="h4">No orders on this device yet</h2>
+            <p class="text-muted">When you place an order with @s.Name it will appear here — no account needed.</p>
+            <a class="btn btn-store" href="/shop/@s.Slug">Start shopping</a>
+        </div>
+    }
+    @foreach (var g in Model)
+    {
+        var o = g.Order;
+        <a class="store-card d-block text-decoration-none mb-3" href="/shop/@s.Slug/orders/@o.OrderNumber" style="color:var(--s-ink)" data-order-card>
+            <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+                <div>
+                    <strong class="d-block">Order #@o.OrderNumber</strong>
+                    <span class="small text-muted">@Clock.ToLocal(o.CreatedAt).ToString("dd MMM yyyy, h:mm tt") · @o.Items.Sum(i => i.Quantity) item(s)</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <partial name="_StatusBadge" model="o.Status" />
+                    <strong>Rs. @o.Total.ToString("N0")</strong>
+                    <span aria-hidden="true">→</span>
+                </div>
+            </div>
+            <div class="small text-muted mt-2">@string.Join(", ", o.Items.Select(i => $"{i.ProductName} × {i.Quantity}"))</div>
+        </a>
+    }
+</div>

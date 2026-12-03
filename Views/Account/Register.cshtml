@@ -1,0 +1,40 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Create your shop"; ViewData["HideFlash"] = true; }
+<div class="auth-shell">
+    <div class="auth-aside"><div class="quote"><span class="eyebrow" style="color:#d9bd8c">For sellers</span><h2 class="mt-2">Open your little shop.</h2><p>Create a seller account, choose your business type and get a storefront made for it. Your customers will never need an account.</p></div></div>
+    <div class="auth-main">
+        <div class="auth-card">
+            <span class="eyebrow">Step 1 of 2 · Seller account</span>
+            <h1 class="mt-2">Create your shop</h1>
+            <p class="text-muted">Already selling with Ordella? <a asp-action="Login">Sign in</a></p>
+            <partial name="_Alerts" />
+            <form asp-action="Register" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="pwHelp" />
+                    <div id="pwHelp" class="form-text">At least 8 characters, including an uppercase letter and a number.</div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-ink btn-lg w-100" data-loading-text="Creating your account…">Continue</button>
+                <p class="small text-muted mt-3 mb-0">Next you'll choose your business type and set up your storefront.</p>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
