@@ -1,0 +1,115 @@
+@* Homepage "How it works": three photo-style cards. Each card shows a small, live HTML mock-up of the real
+   Ordella screen for that step (laptop for steps one and two, phone for step three) over a soft photo backdrop.
+   The mock-ups are decorative (aria-hidden); the heading and text below each one carry the meaning. *@
+<section id="how" class="section how">
+    <div class="container">
+        <div class="section-head" data-reveal>
+            <span class="eyebrow">How it works</span>
+            <h2 class="mt-2">Three steps to your first order.</h2>
+            <p>No website skills needed. Your shop is ready in minutes.</p>
+        </div>
+        <div class="row g-4">
+            @* ---------- Step one ---------- *@
+            <div class="col-md-6 col-lg-4" data-reveal>
+                <article class="how-card">
+                    <div class="how-scene" style="background-image:url('/images/how/scene-create.webp')">
+                        <div class="mock-laptop" aria-hidden="true">
+                            <div class="mock-screen">
+                                <div class="mock-bar"><span class="mock-brand">ordella.</span><span class="mock-dots"><i></i><i></i></span></div>
+                                <div class="mock-title">Create Your Shop</div>
+                                <div class="mock-create">
+                                    <div class="mock-store-icon">
+                                        <svg viewBox="0 0 48 40"><path d="M5 14h38v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#fff" stroke="#6b4a2e" stroke-width="2"/><path d="M3 6h42l-2 10H5z" fill="#c99561" stroke="#6b4a2e" stroke-width="2"/><path d="M11 6 9 16M19 6l-1 10M29 6l1 10M37 6l2 10" stroke="#6b4a2e" stroke-width="2"/><rect x="18" y="24" width="12" height="14" fill="#e9d3b5" stroke="#6b4a2e" stroke-width="2"/></svg>
+                                    </div>
+                                    <div class="mock-fields">
+                                        <label>Shop Name</label><div class="mock-input mock-typing">My Creative Store</div>
+                                        <label>Shop Category</label><div class="mock-input mock-select">Handmade</div>
+                                        <div class="mock-btn">Create Shop</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mock-base"></div>
+                        </div>
+                        <span class="how-pill">Step one</span>
+                    </div>
+                    <div class="how-body">
+                        <span class="how-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8M10 20v-5h4v5"/></svg>
+                        </span>
+                        <div>
+                            <h3>Create your shop</h3>
+                            <p>Pick your business type and get a storefront template. Add your name, logo and a beautiful banner.</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            @* ---------- Step two ---------- *@
+            <div class="col-md-6 col-lg-4" data-reveal>
+                <article class="how-card">
+                    <div class="how-scene" style="background-image:url('/images/how/scene-products.webp')">
+                        <div class="mock-laptop" aria-hidden="true">
+                            <div class="mock-screen">
+                                <div class="mock-bar"><span class="mock-brand">ordella.</span><span class="mock-dots"><i></i><i></i></span></div>
+                                <div class="mock-title mock-title--left">Add Products</div>
+                                <div class="mock-products">
+                                    <div class="mock-product"><img src="~/images/how/p-cupcakes.webp" alt="" /><b>Cupcakes</b><span>Rs. 450</span><em>Add</em></div>
+                                    <div class="mock-product"><img src="~/images/how/p-candles.webp" alt="" /><b>Soy Candles</b><span>Rs. 2,500</span><em>Add</em></div>
+                                    <div class="mock-product"><img src="~/images/how/p-jewellery.webp" alt="" /><b>Pearl Set</b><span>Rs. 1,200</span><em>Add</em></div>
+                                    <div class="mock-product mock-add"><i>+</i><b>Add Product</b></div>
+                                </div>
+                            </div>
+                            <div class="mock-base"></div>
+                        </div>
+                        <span class="how-pill">Step two</span>
+                    </div>
+                    <div class="how-body">
+                        <span class="how-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9M8 5.3l8 4.5"/></svg>
+                        </span>
+                        <div>
+                            <h3>Add your products</h3>
+                            <p>Upload photos, set prices and organise everything into sections like “Cupcakes” or “Accessories.”</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            @* ---------- Step three ---------- *@
+            <div class="col-md-12 col-lg-4" data-reveal>
+                <article class="how-card">
+                    <div class="how-scene how-scene--phone" style="background-image:url('/images/how/scene-share.webp')">
+                        <div class="mock-phone" aria-hidden="true">
+                            <div class="mock-notch"></div>
+                            <span class="mock-brand">ordella.</span>
+                            <div class="mock-phone-store">
+                                <svg viewBox="0 0 48 40"><path d="M5 14h38v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#fff" stroke="#6b4a2e" stroke-width="2"/><path d="M3 6h42l-2 10H5z" fill="#c99561" stroke="#6b4a2e" stroke-width="2"/><path d="M11 6 9 16M19 6l-1 10M29 6l1 10M37 6l2 10" stroke="#6b4a2e" stroke-width="2"/><rect x="18" y="24" width="12" height="14" fill="#e9d3b5" stroke="#6b4a2e" stroke-width="2"/></svg>
+                            </div>
+                            <div class="mock-phone-title">Your Store Link</div>
+                            <div class="mock-link"><span>ordella.com/mycreativestore</span>
+                                <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                            </div>
+                            <div class="mock-btn">Share Store Link</div>
+                        </div>
+                        <div class="mock-share" aria-hidden="true">
+                            <span class="share-chat"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9 8.5c.3 2.6 2.4 5.2 5.4 6.3l1.2-1.3-1.8-1-.8.7c-1-.5-1.9-1.4-2.4-2.4l.7-.8-1-1.8z" fill="#fff"/></svg></span>
+                            <span class="share-photo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.9" cy="7.1" r="1.1" fill="#fff"/></svg></span>
+                            <span class="share-link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#2b2722" stroke-width="2" stroke-linecap="round"/></svg></span>
+                            <svg class="share-arrow" viewBox="0 0 60 40"><path d="M4 34C14 14 30 8 50 10" fill="none" stroke="#7a5a3a" stroke-width="2.2" stroke-linecap="round"/><path d="m43 4 8 6-8 6" fill="none" stroke="#7a5a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <span class="how-pill">Step three</span>
+                    </div>
+                    <div class="how-body">
+                        <span class="how-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg>
+                        </span>
+                        <div>
+                            <h3>Share your link</h3>
+                            <p>Send your store link anywhere. Customers can browse, add to cart and place orders — no account needed.</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>

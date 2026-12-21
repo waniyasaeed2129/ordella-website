@@ -1,10 +1,11 @@
-@* Reusable image upload field with live preview. Uses a real <input type="file"> (IFormFile on the server). *@
+@* Reusable image upload field with live preview. Uses a real <input type="file"> (IFormFile on the server).
+   After a photo is chosen, the in-browser editor (wwwroot/js/image-editor.js) opens to crop and adjust it. *@
 @model ImageUploadField
 <div class="mb-3">
     <label class="form-label" for="@Model.Name">@Model.Label</label>
     <div class="upload @(Model.Wide ? "upload--wide" : "")">
         <input type="file" id="@Model.Name" name="@Model.Name" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-               data-max-bytes="@Model.MaxBytes" aria-describedby="@(Model.Name)-hint" />
+               data-max-bytes="@Model.MaxBytes" data-aspect="@Model.Aspect" data-current-url="@Model.CurrentUrl" aria-describedby="@(Model.Name)-hint" />
         <div class="upload-body">
             <div class="upload-preview @(string.IsNullOrEmpty(Model.CurrentUrl) ? "" : "has-image")"
                  style="@(string.IsNullOrEmpty(Model.CurrentUrl) ? "" : $"background-image:url('{Model.CurrentUrl}')")" aria-hidden="true">＋</div>
@@ -14,6 +15,11 @@
                 <div class="upload-name" aria-live="polite"></div>
             </div>
         </div>
+    </div>
+    <div class="upload-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-edit-image @(string.IsNullOrEmpty(Model.CurrentUrl) ? "hidden" : "")>
+            <span aria-hidden="true">✎</span> Crop &amp; edit image
+        </button>
     </div>
     <div class="text-danger upload-error" aria-live="polite"></div>
     @Html.ValidationMessage(Model.Name, new { @class = "text-danger" })

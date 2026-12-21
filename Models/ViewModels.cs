@@ -59,6 +59,18 @@ public class ShopSettingsViewModel
     public bool RemoveLogo { get; set; }
     public string? CurrentBannerUrl { get; set; }
     public string? CurrentLogoUrl { get; set; }
+    /// <summary>Font colours for each of the shop's sections (edited on the Shop Settings page).</summary>
+    public List<SectionColorInput> SectionColors { get; set; } = new();
+}
+
+public class SectionColorInput
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Use a colour like #8a6d4b."), Display(Name = "Heading colour")]
+    public string? TitleColor { get; set; }
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Use a colour like #8a6d4b."), Display(Name = "Text colour")]
+    public string? TextColor { get; set; }
 }
 
 public class ProductFormViewModel

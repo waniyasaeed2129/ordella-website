@@ -50,6 +50,14 @@ const PW = 'Passw0rdA';
   const uploadsBefore = () => ['shops', 'products'].flatMap(f => fs.existsSync(path.join(UPLOADS, f)) ? fs.readdirSync(path.join(UPLOADS, f)).map(n => f + '/' + n) : []);
 
   // ---------- sellers ----------
+  // Choosing a photo opens the crop/edit dialog; "Use as is" keeps the original file so the upload checks stay the same.
+  async function upload(page, selector, file) {
+    await page.setInputFiles(selector, file);
+    const dlg = page.locator('dialog.img-editor[open]');
+    try { await dlg.waitFor({ state: 'visible', timeout: 3000 }); } catch { return; }
+    await dlg.locator('[data-ie=original]').click();
+    await dlg.waitFor({ state: 'hidden' });
+  }
   async function register(page, name, email) {
     await page.goto(B + '/Account/Register');
     await page.fill('#FullName', name); await page.fill('#Email', email);
@@ -60,14 +68,14 @@ const PW = 'Passw0rdA';
     await page.click(`.niche-option:has-text("${categoryTitle}")`);
     await page.fill('#Name', shopName); await page.fill('#Tagline', tagline);
     await page.fill('#Description', `${shopName} — made by hand in small batches.`);
-    if (withImages) { await page.setInputFiles('#LogoFile', files.logoPng); await page.setInputFiles('#BannerFile', files.bannerJpg); }
+    if (withImages) { await upload(page, '#LogoFile', files.logoPng); await upload(page, '#BannerFile', files.bannerJpg); }
     await page.click('button:has-text("Create my shop")'); await page.waitForLoadState();
   }
   async function addProduct(page, name, price, section, file) {
     await page.goto(B + '/Dashboard/AddProduct');
     await page.fill('#Name', name); await page.fill('#Description', `Lovely ${name.toLowerCase()}.`); await page.fill('#Price', String(price));
     if (section) await page.selectOption('#SectionId', { label: section });
-    if (file) await page.setInputFiles('#ImageFile', file);
+    if (file) await upload(page, '#ImageFile', file);
     await page.click('main button[type=submit]'); await page.waitForLoadState();
   }
   async function publish(page) { await page.goto(B + '/Dashboard/MyShop'); await page.click('button:has-text("Publish shop")'); await page.waitForLoadState(); }
@@ -127,11 +135,11 @@ const PW = 'Passw0rdA';
     await A.page.$eval('#ImageFile', el => el.removeAttribute('accept'));
     // bypass client-side check to prove server-side validation
     await A.page.evaluate(() => document.querySelectorAll('.upload input[type=file]').forEach(i => i.replaceWith(i.cloneNode(true))));
-    await A.page.setInputFiles('#ImageFile', f); await A.page.click('main button[type=submit]'); await A.page.waitForLoadState();
+    await upload(A.page, '#ImageFile', f); await A.page.click('main button[type=submit]'); await A.page.waitForLoadState();
     check(`Server rejects invalid upload: ${label}`, (await A.page.content()).includes(expect) && A.page.url().includes('AddProduct'));
   }
   await A.page.goto(B + '/Dashboard/AddProduct'); await A.page.fill('#Name', 'Traversal Test'); await A.page.fill('#Price', '10');
-  await A.page.setInputFiles('#ImageFile', files.traversal); await A.page.click('main button[type=submit]'); await A.page.waitForLoadState();
+  await upload(A.page, '#ImageFile', files.traversal); await A.page.click('main button[type=submit]'); await A.page.waitForLoadState();
   const evil = fs.existsSync(path.resolve(UPLOADS, '..', '..', '..', 'evil.jpg')) || fs.existsSync(path.resolve(UPLOADS, '..', 'evil.jpg'));
   check('Path-traversal filename ignored (saved under random name)', !evil && uploadsBefore().length === fileCountBefore + 1);
   // edit: replace image, old file deleted
@@ -139,7 +147,7 @@ const PW = 'Passw0rdA';
   const editHref = await A.page.locator('tr:has-text("Traversal Test") a:has-text("Edit")').getAttribute('href');
   await A.page.goto(B + editHref);
   const oldSrc = await A.page.$eval('.upload-preview', e => e.style.backgroundImage.match(/\/uploads\/[^'")]+/)[0]);
-  await A.page.setInputFiles('#ImageFile', files.brownPng); await A.page.fill('#Name', 'Traversal Test Edited'); await A.page.click('main button[type=submit]'); await A.page.waitForLoadState();
+  await upload(A.page, '#ImageFile', files.brownPng); await A.page.fill('#Name', 'Traversal Test Edited'); await A.page.click('main button[type=submit]'); await A.page.waitForLoadState();
   check('Replacing a product image deletes the obsolete file', !fs.existsSync(path.join(UPLOADS, oldSrc.replace('/uploads/', ''))), oldSrc);
   await A.page.locator('tr:has-text("Traversal Test Edited") button:has-text("Delete")').click(); await A.page.waitForLoadState();
   check('Deleting a product without orders removes it', (await A.page.locator('tr:has-text("Traversal Test")').count()) === 0);
@@ -380,7 +388,7 @@ const PW = 'Passw0rdA';
   // ---------- settings: theme + banner replacement ----------
   await A.page.goto(B + '/Dashboard/Settings');
   const oldBanner = await A.page.$eval('#BannerFile ~ .upload-body .upload-preview', e => e.style.backgroundImage.match(/\/uploads\/[^'")]+/)[0]).catch(() => null);
-  await A.page.setInputFiles('#BannerFile', files.banner2Jpg);
+  await upload(A.page, '#BannerFile', files.banner2Jpg);
   await A.page.check('input[name=Theme][value=Classic]'); await A.page.fill('#AccentColor', '#2f6f73');
   await A.page.click('button:has-text("Save settings")'); await A.page.waitForLoadState();
   check('Settings saved', (await A.page.content()).includes('Shop settings saved'));

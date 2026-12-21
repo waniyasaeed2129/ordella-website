@@ -33,7 +33,7 @@
     }
     @foreach (var group in Model.Groups("More", "The collection"))
     {
-        <section class="editorial-section section-anchor" aria-label="@group.Name">
+        <section class="editorial-section section-anchor@(group.ColorClasses)" style="@group.ColorStyle" aria-label="@group.Name">
             <div class="editorial-section-head"><h2>@group.Name</h2><span>@group.Products.Count piece@(group.Products.Count == 1 ? "" : "s")</span></div>
             <div class="editorial-grid">
                 @for (var i = 0; i < group.Products.Count; i++)

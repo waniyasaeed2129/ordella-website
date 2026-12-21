@@ -1,4 +1,4 @@
-﻿// Ordella UI helpers: reveal-on-scroll, sticky header, confirm dialogs, loading buttons,
+// Ordella UI helpers: reveal-on-scroll, sticky header, confirm dialogs, loading buttons,
 // image upload previews, quantity steppers, copy-to-clipboard and the seller mobile menu.
 (function () {
   'use strict';
@@ -45,16 +45,52 @@
     if (ev.persisted) $$('.is-loading').forEach(b => { b.classList.toggle('is-loading', false); b.removeAttribute('aria-busy'); });
   });
 
-  // Image upload preview + client-side checks (the server validates again)
+  // Image upload preview + client-side checks (the server validates again).
+  // After a photo is chosen the editor (image-editor.js) opens so the seller can crop and adjust it;
+  // "Edit image" reopens it later, also for the image that is already saved.
   $$('.upload input[type=file]').forEach(input => {
     const box = input.closest('.upload');
+    const field = box.parentElement;
     const preview = box.querySelector('.upload-preview');
     const nameEl = box.querySelector('.upload-name');
+    const titleEl = box.querySelector('.upload-title');
+    const editBtn = field.querySelector('[data-edit-image]');
     const max = parseInt(input.dataset.maxBytes || '5242880', 10);
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    const err = field.querySelector('.upload-error');
+    const editor = window.OrdellaImageEditor;
+
+    const show = (file, edited) => {
+      preview.style.backgroundImage = 'url("' + URL.createObjectURL(file) + '")';
+      preview.classList.add('has-image');
+      if (titleEl) titleEl.textContent = 'Replace image';
+      if (nameEl) nameEl.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB' + (edited ? ' · edited ✓' : '');
+      if (editBtn) editBtn.hidden = !editor;
+      const clear = field.querySelector('input[type=checkbox][name^=Remove]');
+      if (clear) clear.checked = false;
+    };
+    const setFile = file => {
+      try { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; return true; }
+      catch { return false; }   // very old browsers: keep the original file
+    };
+    const edit = async () => {
+      if (!editor) return;
+      let src, name, type;
+      if (input._original) { src = input._originalUrl; name = input._original.name; type = input._original.type; }
+      else if (input.dataset.currentUrl) {
+        src = input.dataset.currentUrl; name = src.split('/').pop().split('?')[0];
+        type = /\.png$/i.test(name) ? 'image/png' : /\.webp$/i.test(name) ? 'image/webp' : 'image/jpeg';
+      } else return;
+      try {
+        const res = await editor.open(input, src, name, type);
+        if (res.action === 'apply' && res.file.size <= max && setFile(res.file)) show(res.file, true);
+        else if (res.action === 'apply' && err) err.textContent = 'The edited image is larger than ' + Math.round(max / 1048576) + ' MB. Try a smaller crop.';
+        else if (res.action === 'original' && input._original && setFile(input._original)) show(input._original, false);
+      } catch (e) { if (err) err.textContent = e.message; }
+    };
+
     input.addEventListener('change', () => {
       const file = input.files && input.files[0];
-      const err = box.parentElement.querySelector('.upload-error');
       if (err) err.textContent = '';
       if (!file) return;
       if (!allowed.includes(file.type) || file.size > max) {
@@ -62,14 +98,28 @@
         input.value = '';
         return;
       }
-      preview.style.backgroundImage = 'url("' + URL.createObjectURL(file) + '")';
-      preview.classList.add('has-image');
-      if (nameEl) nameEl.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
-      const clear = box.parentElement.querySelector('input[type=checkbox][name^=Remove]');
-      if (clear) clear.checked = false;
+      if (input._originalUrl) URL.revokeObjectURL(input._originalUrl);
+      input._original = file; input._originalUrl = URL.createObjectURL(file); input._ieState = null;
+      show(file, false);
+      edit();
     });
+    if (editBtn) editBtn.addEventListener('click', edit);
     ['dragenter', 'dragover'].forEach(ev => input.addEventListener(ev, () => box.classList.add('is-dragover')));
     ['dragleave', 'drop'].forEach(ev => input.addEventListener(ev, () => box.classList.remove('is-dragover')));
+  });
+
+  // Shop Settings: section font colours. The colour picker and the text box stay in step, and the
+  // little preview shows the section heading / product text in the chosen colour. Empty = template default.
+  $$('[data-section-color]').forEach(row => {
+    row.querySelectorAll('[data-color-field]').forEach(f => {
+      const picker = f.querySelector('[data-color-picker]'), text = f.querySelector('[data-color-text]');
+      const preview = row.querySelector('[data-preview="' + f.dataset.colorField + '"]');
+      const apply = () => { preview.style.color = /^#[0-9a-f]{6}$/i.test(text.value) ? text.value : ''; f.classList.toggle('is-default', !text.value); };
+      picker.addEventListener('input', () => { text.value = picker.value; apply(); });
+      text.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value; apply(); });
+      f.querySelector('[data-color-reset]').addEventListener('click', () => { text.value = ''; apply(); });
+      apply();
+    });
   });
 
   // Quantity steppers

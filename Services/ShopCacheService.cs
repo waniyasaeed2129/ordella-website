@@ -75,7 +75,7 @@ public class ShopCacheService(
             ContactEmail = shop.ContactEmail, BannerUrl = shop.BannerUrl, LogoUrl = shop.LogoUrl, AccentColor = shop.AccentColor,
             Category = shop.BusinessCategory, Theme = shop.Theme, OwnerId = shop.OwnerId, IsPublished = shop.IsPublished,
             Sections = visible.Values.OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
-                .Select(s => new StoreSection(s.Id, s.Name, prods.Where(p => p.SectionId == s.Id).Select(Map).ToList()))
+                .Select(s => new StoreSection(s.Id, s.Name, prods.Where(p => p.SectionId == s.Id).Select(Map).ToList(), s.TitleColor, s.TextColor))
                 .Where(s => s.Products.Count > 0).ToList(),
             // Products in hidden sections are hidden; products with no (or a deleted) section are shown as unsectioned.
             Unsectioned = prods.Where(p => p.SectionId is null || (!visible.ContainsKey(p.SectionId.Value) && !hiddenIds.Contains(p.SectionId.Value)))
