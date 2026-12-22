@@ -47,7 +47,7 @@
         <h2>Logo and banner</h2>
         <div class="row g-3 mt-1">
             <div class="col-md-5"><partial name="_ImageUpload" model='new ImageUploadField("LogoFile", "Logo", Model.CurrentLogoUrl, Images.MaxBytes, "RemoveLogo", Hint: "square works best")' /></div>
-            <div class="col-md-7"><partial name="_ImageUpload" model='new ImageUploadField("BannerFile", "Banner", Model.CurrentBannerUrl, Images.MaxBytes, "RemoveBanner", Wide: true, Hint: "wide image, e.g. 1600×600")' /></div>
+            <div class="col-md-7"><partial name="_ImageUpload" model='new ImageUploadField("BannerFile", "Banner", Model.CurrentBannerUrl, Images.MaxBytes, "RemoveBanner", Wide: true, Hint: "wide image, e.g. 1600×600", Aspect: "banner")' /></div>
         </div>
     </div>
 
@@ -97,6 +97,45 @@
                 <span asp-validation-for="AccentColor" class="text-danger"></span>
             </div>
         </div>
+    </div>
+
+    <div class="form-section" id="section-colours">
+        <h2>Section font colours</h2>
+        <p class="text-muted small mb-3">Choose the font colour of each section's heading and of the product text inside it. The rest of your storefront keeps its template colours. Leave a colour on <em>Default</em> to use the template's own.</p>
+        @if (Model.SectionColors.Count == 0)
+        {
+            <div class="section-colors-empty">You have no sections yet. <a asp-action="Sections">Create a section</a> to give it its own colours.</div>
+        }
+        else
+        {
+            <div class="section-colors">
+                @for (var i = 0; i < Model.SectionColors.Count; i++)
+                {
+                    var sc = Model.SectionColors[i];
+                    <div class="section-color-row" data-section-color>
+                        <input type="hidden" name="SectionColors[@i].Id" value="@sc.Id" />
+                        <div class="section-color-preview" aria-hidden="true">
+                            <span class="scp-title" data-preview="title" style="@(sc.TitleColor is null ? null : $"color:{sc.TitleColor}")">@sc.Name</span>
+                            <span class="scp-text" data-preview="text" style="@(sc.TextColor is null ? null : $"color:{sc.TextColor}")">Product name · Rs. 1,200</span>
+                        </div>
+                        @foreach (var (key, label, value) in new[] { ("TitleColor", "Heading", sc.TitleColor), ("TextColor", "Text", sc.TextColor) })
+                        {
+                            var id = $"SectionColors_{i}__{key}";
+                            <div class="section-color-field" data-color-field="@(key == "TitleColor" ? "title" : "text")">
+                                <label class="form-label small mb-1" for="@id">@label colour <span class="visually-hidden">for @sc.Name</span></label>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <input type="color" class="form-control form-control-color" value="@(value ?? (key == "TitleColor" ? "#24221e" : "#4a463f"))" aria-label="Pick @label.ToLowerInvariant() colour for @sc.Name" data-color-picker />
+                                    <input type="text" class="form-control form-control-sm" id="@id" name="SectionColors[@i].@key" value="@value" placeholder="Default" maxlength="7"
+                                           pattern="^#[0-9a-fA-F]{6}$" data-color-text />
+                                    <button type="button" class="btn btn-ghost btn-sm" data-color-reset title="Use the template's colour">Default</button>
+                                </div>
+                                @Html.ValidationMessage($"SectionColors[{i}].{key}", new { @class = "text-danger small" })
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
     </div>
 
     <div class="d-flex justify-content-end gap-2 mt-4">

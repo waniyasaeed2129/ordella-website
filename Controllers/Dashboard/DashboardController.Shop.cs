@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Ordella_deliverable2.Models;
 using Ordella_deliverable2.Services;
 
@@ -72,7 +73,9 @@ public partial class DashboardController
     {
         var shop = await MyShopAsync();
         if (shop is null) return RedirectToAction(nameof(Onboarding));
-        return View(ToSettings(shop));
+        var model = ToSettings(shop);
+        model.SectionColors = await SectionColorsAsync(shop.Id);
+        return View(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(UploadRequestLimit)]
@@ -81,6 +84,15 @@ public partial class DashboardController
         var shop = await MyShopAsync();
         if (shop is null) return RedirectToAction(nameof(Onboarding));
         model.CurrentBannerUrl = shop.BannerUrl; model.CurrentLogoUrl = shop.LogoUrl;
+        // Section names always come from the database (only the colours are posted back).
+        var mySections = await sections.Query().Where(s => s.ShopId == shop.Id).OrderBy(s => s.SortOrder).ThenBy(s => s.Name).ToListAsync();
+        var posted = model.SectionColors.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
+        model.SectionColors = mySections.Select(s => new SectionColorInput
+        {
+            Id = s.Id, Name = s.Name,
+            TitleColor = posted.TryGetValue(s.Id, out var c) ? c.TitleColor : s.TitleColor,
+            TextColor = posted.TryGetValue(s.Id, out var c2) ? c2.TextColor : s.TextColor
+        }).ToList();
         if (ModelState.IsValid && await shops.AnyAsync(s => s.Slug == model.Slug && s.Id != shop.Id))
             ModelState.AddModelError(nameof(model.Slug), "This store link is already taken. Try another one.");
         if (!ModelState.IsValid) return View(model);
@@ -105,7 +117,14 @@ public partial class DashboardController
         shop.BusinessCategory = model.BusinessCategory;
         shop.Theme = model.Theme;
         shop.AccentColor = string.IsNullOrWhiteSpace(model.AccentColor) ? null : model.AccentColor.ToLowerInvariant();
-        await shops.SaveChangesAsync();
+        // Section font colours: only this shop's sections are touched (ids of other shops are ignored).
+        foreach (var sec in mySections)
+        {
+            var input = model.SectionColors.First(c => c.Id == sec.Id);
+            sec.TitleColor = NormaliseColor(input.TitleColor);
+            sec.TextColor = NormaliseColor(input.TextColor);
+        }
+        await shops.SaveChangesAsync();   // one shared DbContext: saves the shop and its sections together
 
         if (oldBanner != shop.BannerUrl) await images.DeleteIfUnusedAsync(oldBanner);
         if (oldLogo != shop.LogoUrl) await images.DeleteIfUnusedAsync(oldLogo);
@@ -132,6 +151,14 @@ public partial class DashboardController
         BusinessCategory = s.BusinessCategory, Theme = s.Theme, AccentColor = s.AccentColor,
         CurrentBannerUrl = s.BannerUrl, CurrentLogoUrl = s.LogoUrl
     };
+
+    private async Task<List<SectionColorInput>> SectionColorsAsync(int shopId) =>
+        await sections.Query().AsNoTracking().Where(s => s.ShopId == shopId)
+            .OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
+            .Select(s => new SectionColorInput { Id = s.Id, Name = s.Name, TitleColor = s.TitleColor, TextColor = s.TextColor })
+            .ToListAsync();
+
+    private static string? NormaliseColor(string? c) => string.IsNullOrWhiteSpace(c) ? null : c.Trim().ToLowerInvariant();
 
     /// <summary>Validates and stores an optional upload. Returns false (and adds a model error) if it is invalid.</summary>
     private async Task<bool> ApplyUploadAsync(IFormFile? file, string folder, string field, Action<string> onSaved)

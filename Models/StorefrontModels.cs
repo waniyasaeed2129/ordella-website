@@ -5,7 +5,15 @@ namespace Ordella_deliverable2.Models;
 
 public sealed record StoreProduct(int Id, string Name, string? Description, decimal Price, string? ImageUrl, int? SectionId, string? SectionName);
 
-public sealed record StoreSection(int Id, string Name, IReadOnlyList<StoreProduct> Products);
+public sealed record StoreSection(int Id, string Name, IReadOnlyList<StoreProduct> Products, string? TitleColor = null, string? TextColor = null)
+{
+    /// <summary>CSS classes that switch on the seller's own section font colours (see storefront.css).</summary>
+    public string ColorClasses => (TitleColor is null ? "" : " has-title-color") + (TextColor is null ? "" : " has-text-color");
+
+    /// <summary>Inline CSS variables with the colours. Values are validated #RRGGBB strings, so they are safe in a style attribute.</summary>
+    public string? ColorStyle => TitleColor is null && TextColor is null ? null
+        : (TitleColor is null ? "" : $"--sec-title:{TitleColor};") + (TextColor is null ? "" : $"--sec-text:{TextColor};");
+}
 
 public sealed class Storefront
 {

@@ -126,3 +126,33 @@ This milestone has two parts:
 8. Close and reopen the customer browser → *My orders* still lists the order.
 9. Register a second seller choosing **Clothing & Shoes** to show the Editorial template and data isolation.
 10. Open `/health`.
+
+
+## 3. Update: photo editor, section font colours, new "How it works"
+
+### Crop & edit photos before upload
+- Files: `wwwroot/js/image-editor.js`, `wwwroot/css/image-editor.css`, `Views/Shared/_ImageUpload.cshtml`, `wwwroot/js/site.js`.
+- After a logo, banner or product photo is chosen, an editor opens in the browser:
+  - **Crop** with shapes (Banner 8:3, 16:9, Square, 4:5, 4:3, Original), drag to position, zoom (slider, mouse wheel or + / −),
+    straighten (±15°), rotate 90° and flip.
+  - **Filters**: Original, Vivid, Warm, Soft, Fade, Cool, Mono, with live thumbnails.
+  - **Adjust**: brightness, contrast, saturation and warmth.
+  - *Apply* puts the edited picture into the real `<input type="file">`, so the server still gets a normal `IFormFile`
+    and checks type, size and content exactly as before. *Use as is* keeps the original.
+- The banner opens on 8:3 (`Aspect: "banner"`), logo and product photos on Square. *Crop & edit image* reopens the editor
+  (earlier settings are kept) and also works on the image that is already saved.
+- Keyboard: arrow keys move the photo, + / − zoom, Esc closes. No external libraries.
+
+### Section font colours (Shop Settings)
+- `ShopSection.TitleColor` and `ShopSection.TextColor` (nullable `#RRGGBB`), migration `SectionFontColors`.
+- *Shop Settings → Section font colours* lists every section with a heading colour and a text colour, a live preview and a
+  *Default* button. Only the shop's own sections are updated; colours are validated on the server.
+- The storefront applies them through CSS variables on that section only (`.has-title-color`, `.has-text-color` in
+  `storefront.css`), in all four templates. Other sections and the rest of the page keep the template colours.
+
+### Homepage "How it works"
+- `Views/Home/_HowItWorks.cshtml`: three photo cards with live HTML mock-ups of the Create shop and Add products screens
+  (laptop) and the store link (phone), a *Step* pill and an icon next to each title. Backgrounds and product photos are in
+  `wwwroot/images/how/`.
+
+After updating, run `Update-Database` (or set `Database:MigrateOnStartup=true`) to add the two new columns.

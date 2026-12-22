@@ -54,6 +54,12 @@ body.storefront{--s-bg:#fff;--s-surface:#fff;--s-ink:#24221e;--s-muted:#706a5f;-
 .track-link input{border:0;background:transparent;flex:1;font-size:.85rem;color:var(--s-ink);min-width:0}
 .store-footer{border-top:1px solid var(--s-line);padding:36px 0;color:var(--s-muted);font-size:.9rem;margin-top:48px;background:var(--s-surface)}
 .section-anchor{scroll-margin-top:96px}
+/* Seller-chosen section font colours (Shop Settings → Section font colours). Only the section's own text changes. */
+.section-anchor.has-title-color h2,.section-anchor.has-title-color .editorial-section-head span{color:var(--sec-title)!important}
+.section-anchor.has-text-color .product-tile h3,.section-anchor.has-text-color .product-tile h3 a,
+.section-anchor.has-text-color .product-tile p,.section-anchor.has-text-color .product-tile .price,
+.section-anchor.has-text-color .product-tile .small,.section-anchor.has-text-color .product-tile .meta,.section-anchor.has-text-color .product-tile figcaption,
+.section-anchor.has-text-color .product-tile figcaption *{color:var(--sec-text)!important}
 .store-empty{text-align:center;padding:56px 20px;border:1.5px dashed var(--s-line);border-radius:var(--s-radius)}
 .timeline li.done::before,.timeline li.done::after{background:var(--s-accent);border-color:var(--s-accent)}
 

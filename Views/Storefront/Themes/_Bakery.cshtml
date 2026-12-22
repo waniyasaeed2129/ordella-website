@@ -33,7 +33,7 @@
     }
     @foreach (var group in Model.Groups("More treats", "Our menu"))
     {
-        <section class="section-anchor" aria-label="@group.Name">
+        <section class="section-anchor@(group.ColorClasses)" style="@group.ColorStyle" aria-label="@group.Name">
             <div class="bakery-section-title"><h2>@group.Name</h2></div>
             <div class="row g-4">
                 @foreach (var p in group.Products)

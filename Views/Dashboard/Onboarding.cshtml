@@ -67,7 +67,7 @@
             <p class="text-muted small">Optional — you can add these later in Shop Settings.</p>
             <div class="row g-3">
                 <div class="col-md-5"><partial name="_ImageUpload" model='new ImageUploadField("LogoFile", "Logo", null, Images.MaxBytes, Hint: "square works best")' /></div>
-                <div class="col-md-7"><partial name="_ImageUpload" model='new ImageUploadField("BannerFile", "Banner", null, Images.MaxBytes, Wide: true, Hint: "wide image, e.g. 1600×600")' /></div>
+                <div class="col-md-7"><partial name="_ImageUpload" model='new ImageUploadField("BannerFile", "Banner", null, Images.MaxBytes, Wide: true, Hint: "wide image, e.g. 1600×600", Aspect: "banner")' /></div>
             </div>
         </div>
         <div class="form-section">
